@@ -7,7 +7,7 @@
 
 EXE = slus | shell | level | level2p. El nombre viejo es el que el símbolo ya tenga en config/symbols*.txt (renombre
 de un nombre mal puesto) o, si no tiene, `func_DIRECCIÓN` o `D_DIRECCIÓN`, el que haya en el fuente.
-ORIGEN = string | guess | sdk | ai (por defecto guess); CONF = alta | media | baja (por defecto media); la NOTA va
+ORIGEN = guess | string | sdk | read… (por defecto guess; ver CONTRIBUTING.md); CONF = alta | media | baja (por defecto media); la NOTA va
 entre paréntesis en el comentario del símbolo (sin `;` ni `clave:valor`).
 LEVEL y LEVEL2P comparten fuentes y cabeceras: si el nombre viejo está en los dos, se cambia en los dos.
 Sustituye el nombre viejo, como palabra entera, en `src/` del ejecutable (en todo `src/` si es del SLUS: los overlays

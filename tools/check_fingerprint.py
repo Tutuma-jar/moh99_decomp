@@ -4,7 +4,7 @@
 Uso: python3 tools/check_fingerprint.py <exe> [--stamp <ruta>]
 
 <exe> es la clave de config/units.json (p. ej. slus_009.74). Sale con 10 si el archivo falta o
-su SHA-256 no coincide con config/checksums.sha256 (FR-001/FR-002). Con --stamp, escribe el
+su SHA-256 no coincide con config/checksums.sha256. Con --stamp, escribe el
 sello si todo va bien y lo borra si falla, para que ninja no continúe.
 """
 

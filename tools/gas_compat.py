@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Filtro entre cc1 y GNU as: reproduce las codificaciones del GNU as de 1997-1999.
 
-El juego se ensambló con GNU as (research R1 de la feature 001), no con ASPSX. Las binutils
+El juego se ensambló con GNU as (docs/research.md, sección 2.2), no con ASPSX. Las binutils
 actuales codifican algunas pseudoinstrucciones de otra forma; aquí se reescriben a la forma
 antigua antes de ensamblar:
   - `move $a,$b` -> `addu $a,$b,$0` (las binutils modernas usan `or`).

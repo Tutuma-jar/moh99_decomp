@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huellas por función del original (data-model.md, "Huella por función").
+"""Huellas por función del original: lo que el CI compara sin tener el juego (docs/research.md, sección 2.4).
 
   python3 tools/fingerprints.py generate <exe>     # local, con disc/ y build idéntico
   python3 tools/fingerprints.py check <exe> <obj.o> [--only F...]
@@ -12,7 +12,7 @@ relocalización como direcciones. Solo hashes y direcciones: ningún byte del ju
 `check` compara las funciones de un objeto compilado (p. ej. con -DSKIP_ASM en el CI) con esa
 huella; sale con 12 si alguna no coincide. Las referencias a datos locales del propio .c
 (cadenas, tablas de salto) no se pueden resolver sin enlazar: se avisan como "sin verificar en
-CI" y las cubre el hook local.
+CI" y las cubre el build local (`ninja`, que compara el SHA-1 de cada ejecutable).
 """
 
 from __future__ import annotations

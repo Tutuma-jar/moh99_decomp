@@ -1,4 +1,4 @@
-# Configuración de splat para SHELL.BIN (feature 002, research R1/R2).
+# Configuración de splat para SHELL.BIN.
 # Overlay sin cabecera, cargado en 0x80039D90. Cambiar este archivo es riesgo alto.
 name: SHELL.BIN
 sha1: f8dc782ec9092bb1c80a2e1e76019e6bc2338bf6

@@ -1,7 +1,7 @@
 """Utilidades compartidas por los scripts de tools/.
 
 Ningún script de tools/ escribe bytes del juego fuera de directorios ignorados por git
-(asm/, assets/, build/, expected/).
+(asm/, build/, expected/).
 """
 
 from __future__ import annotations

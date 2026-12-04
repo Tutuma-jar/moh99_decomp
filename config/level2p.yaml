@@ -1,4 +1,4 @@
-# Configuración de splat para LEVEL2P.BIN (feature 002, research R1/R2).
+# Configuración de splat para LEVEL2P.BIN.
 # Overlay sin cabecera, cargado en 0x80039D90. Cambiar este archivo es riesgo alto.
 name: LEVEL2P.BIN
 sha1: 5cdd396be3c06ebc9ea1340ce54c85d358ca37a0

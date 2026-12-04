@@ -3,8 +3,8 @@
 Este documento es el **research destilado** del proyecto: lo que sigue siendo cierto y útil de su diario de trabajo,
 ordenado por tema. El diario completo (más de 8 000 líneas, por sesiones, con lo que se probó, lo que se corrigió
 después y los recuentos de cada momento) se queda en el repositorio original del proyecto, donde se escribió; aquí no
-está. Aquí no hay historia de sesiones, PR ni recuentos intermedios, ni el camino de matching ya cerrado (todas las
-funciones son idénticas): solo el hallazgo vigente, con los nombres de hoy (`Obj`, no `Player`; `PlayerCtl`, no
+está. Aquí casi no hay historia ni recuentos intermedios (solo donde explican un método, como la muestra en frío de la
+sección 11), ni el camino de matching ya cerrado (todas las funciones son idénticas): solo el hallazgo vigente, con los nombres de hoy (`Obj`, no `Player`; `PlayerCtl`, no
 `Ctl_7BD68`).
 
 **Cómo leer las citas.** El código, `config/symbols*.txt`, `tools/` y `docs/motor/` citan el diario por código
@@ -17,15 +17,16 @@ check` comprueba que toda cita tiene su ancla (research CM1).
 Las herramientas que se citan abajo y no están en `tools/` (`replay.py` y `tools/redux/` con PCSX-Redux, `retype.py`,
 `difftest.py`, `underground.py`, `sdk_match.py`, `status.py`, `gate.sh`, `nonmatching`, los guiones de
 `tools/research/`…) son del repositorio original: se citan para decir cómo se llegó a cada hallazgo, no para usarlas
-aquí. Lo mismo sus documentos de seguimiento (el estado y el plan de la auditoría) y sus «reglas» numeradas: las que
-valen aquí están en [`CONTRIBUTING.md`](../CONTRIBUTING.md). Las marcas `retype:` de las cabeceras se reescribieron aquí
+aquí. Lo mismo sus documentos de seguimiento (el estado y el plan de la auditoría) y sus «reglas» («regla 6», «regla
+"una vez por truco"»), que son las de aquel repositorio y no coinciden en número con las de
+[`CONTRIBUTING.md`](../CONTRIBUTING.md), que son las que valen aquí. Las marcas `retype:` de las cabeceras se reescribieron aquí
 como comentarios llanos («Clase de Obj.ctl: la reserva Obj_Create en …», «Tipada leyendo el código…»).
 
 **Lo que no se repite aquí.** El funcionamiento del motor por subsistema está en [`docs/motor/`](motor/README.md) (un
 documento por subsistema, el mapa de memoria y la frontera de plataforma); la sección 6 solo recoge lo que el diario
 aporta además y enlaza el documento.
 
-**Dos homónimos.** Los códigos R1–R10 existen dos veces: en el diario (la sesión del tipado de SHELL, sección 5.2) y
+**Dos homónimos.** Los códigos R1–R10 existen dos veces: en el diario (la sesión del tipado de SHELL, sección 5.1) y
 en los diarios de las *features* 001–005, que ya no están en el repositorio. Las citas «R1» de `tools/cc.sh`/
 `tools/gas_compat.py` y «R4» de `include/include_asm.h`/`tools/compare_units.py` son de la feature 001 (sección 2), y
 «R2» de `src/level/pad.c` es de la feature 005 (sección 6.7).
@@ -1055,9 +1056,11 @@ Anclas: Y1, Y2, Y3, Y4, Y5
 
 ## 11. Auditoría
 
-Anclas: BS1, BS2, BT, BT1, BT2, BT3, BT4, BU1, BY6, BZ1, BZ2, BZ3, CB1, CB2, CB3, CB4, CC2, CF, CF1, CF2, CF3, CF5, CF8, CH1, CH2, CH5, CI, CI1, CI4, CI5, CJ1, CJ2, CJ3, CJ4, CK, CK1, CK3, CL, CL1, CL2, CL3, CL5, CG1, CG2
+Anclas: CM, CM1, BS1, BS2, BT, BT1, BT2, BT3, BT4, BU1, BY6, BZ1, BZ2, BZ3, CB1, CB2, CB3, CB4, CC2, CF, CF1, CF2, CF3, CF5, CF8, CH1, CH2, CH5, CI, CI1, CI4, CI5, CJ1, CJ2, CJ3, CJ4, CK, CK1, CK3, CL, CL1, CL2, CL3, CL5, CG1, CG2
 
-El plan y el estado de la auditoría están en el repositorio original (BS2). Lo que se aprendió:
+El plan y el estado de la auditoría están en el repositorio original (BS2). Al final se destiló el diario en este
+documento, con sus códigos como anclas, y `tools/anchors.py check` comprueba que toda cita del código y de los
+documentos tiene su ancla aquí (CM1). Lo que se aprendió:
 
 - **Cinco ejes** (BS2): idéntico (A), verdadero (B), limpio (C), desplazable (D) y portable (E), cada uno con su línea
   base (BT1, `tools/research/audit/baseline.py`) y su criterio de hecho. A: un clon limpio siguiendo el README da los
@@ -1084,7 +1087,6 @@ El plan y el estado de la auditoría están en el repositorio original (BS2). Lo
   resolvieron leyendo (CJ1).
 - **Confianza** (CF8, CG2): `conf=alta` pide una fuente externa exacta; 747 nombres con `origen=guess conf=alta` bajaron a
   media.
-- Mantenimiento: una pasada de B cada ~5 PR; lo que salga se corrige al encontrarlo.
 
 ## 12. Negativas, con la búsqueda que las respalda
 
@@ -1106,7 +1108,7 @@ Un «no se puede» o «sin fuente» solo vale con la búsqueda que lo respalda (
   probadas en su comentario. No se repiten: regla «una vez por truco».
 - **`cc1plus`** (Y4, BJ9): compilar con `cc1plus` (con y sin `-fexceptions`) no mejora ninguna función con el C actual.
 - **Otros compiladores** (C1, BA1): banco completo en la sección 2.1.
-- **gcc 2.8.1 instrumentado** (BL5): construirlo desde la fuente no se hizo (lo bloqueó el clasificador en esa sesión);
+- **gcc 2.8.1 instrumentado** (BL5): construirlo desde la fuente no se llegó a hacer;
   los volcados de `cc1` bastaron.
 - Barridos sin ganancia (BJ10, BL4, BP5): bloques falsos o `__asm__` en cada línea × variable, permutador de horas;
   están en el diario con sus cifras. Lo que no salió en el camino de matching (AY9, AX7, BB7, BC9) se resolvió después

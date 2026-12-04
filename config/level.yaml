@@ -1,4 +1,4 @@
-# Configuración de splat para LEVEL.BIN (feature 002, research R1/R2).
+# Configuración de splat para LEVEL.BIN.
 # Overlay sin cabecera, cargado en 0x80039D90. Cambiar este archivo es riesgo alto.
 name: LEVEL.BIN
 sha1: 309bf40d2c423c13734589bf8ba8aae0089972b1

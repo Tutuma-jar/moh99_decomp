@@ -10,7 +10,7 @@ set -euo pipefail
 
 compiler="$1"; assembler="$2"; out="$3"; src="$4"; cflags="$5"; maspsx_flags="$6"; defines="$7"
 # -G que recibe el ensamblador: el mismo que cc1 (common.g_flag en la receta). Con -G8, cc1 deja
-# en manos del ensamblador el acceso por $gp a las globales pequeñas (feature 004, research R2).
+# en manos del ensamblador el acceso por $gp a las globales pequeñas (docs/research.md, sección 2).
 gval="${8:--G0}"
 # TOOLROOT: raíz donde está la toolchain (por defecto, el directorio actual). compare_units.py
 # compila en worktrees de otras revisiones usando la toolchain del checkout principal.

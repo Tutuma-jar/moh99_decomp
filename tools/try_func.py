@@ -11,6 +11,8 @@ import json, os, re, subprocess, sys
 import common
 asm = '--asm' in sys.argv
 if asm: sys.argv.remove('--asm')
+if len(sys.argv) < 4:
+    sys.exit(__doc__)
 src, fn, cfile = sys.argv[1:4]; nd = int(sys.argv[4]) if len(sys.argv) > 4 else 30
 S = os.path.abspath('build/try_func'); os.makedirs(S, exist_ok=True)
 nin = open('build.ninja').read()

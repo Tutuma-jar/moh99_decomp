@@ -26,7 +26,6 @@ clase cuentan en «alcanza».
 | `sistema` | libetc y libapi (VSync, callbacks, sección crítica, `SetSp`), `mtc0`/`rfe`/`syscall` |
 | `pura` | nada de lo anterior. Las de libgte sin GTE (`rsin`, `ratan2`, `RotMatrix`…) y la libc cuentan como puras, porque son aritmética que un puerto tiene o escribe en C |
 
-<!-- platform.py: inicio -->
 **Clase principal por ejecutable** (cada función una vez; una función con varias clases cuenta en la primera de `asm` > `hw` > `video` > `card` > `cd` > `pad` > `spu` > `gpu` > `gte` > `sistema` > `pura`). Entre paréntesis, las de capa (bibliotecas y dibujo del SLUS):
 
 | clase | LEVEL | LEVEL2P | SHELL | SLUS | total |
@@ -122,7 +121,6 @@ clase cuentan en «alcanza».
 | juego (bibliotecas en C y dibujo del SLUS) | `capa` | `DrawSync` (45), `ClearImage` (14), `PutDispEnv` (14), `ClearOTagR` (13), `LoadImage` (11), `DrawOTag` (10), `PutDrawEnv` (10), `ResetGraph` (8), `SetGraphDebug` (6), `MoveImage` (5), `SetDispMask` (5), `ClearOTag` (4), `DrawSyncCallback` (4), `Ot_Splice` (3), `Ot_Splice2P` (3), `SpuGetAllKeysStatus` (3), `StopRCnt` (3), `DecDCTout` (2), `DecDCToutCallback` (2), `MemCardCallback` (2), `MemCardSync` (2), `StartRCnt` (2), `VectorNormalS` (2), `Compartment_CullTreeAsm` (1), `Compartment_DrawPolys` (1), `Compartment_DrawPolys2P` (1), `DecDCTReset` (1), `DecDCTin` (1), `MemCardAccept` (1), `MemCardClose` (1), `MemCardCreateFile` (1), `MemCardFormat` (1), `MemCardGetDirentry` (1), `MemCardReadFile` (1), `MemCardStart` (1), `MemCardStop` (1), `MemCardWriteFile` (1), `Skin_TransformBones` (1), `Skin_TransformBones2P` (1), `SsStart2` (1) | 40 | 91 |
 
 215 funciones distintas; 172 sin contar `libc`/`libm` (lo que un puerto tiene de serie).
-<!-- platform.py: fin -->
 
 ### Lectura
 
@@ -191,7 +189,6 @@ gcc 2.x; uno en forma idéntica y los otros tres detrás de `#ifndef PORTABLE`, 
 implícita a `QueueMessage` en `script.c`. Las formas de `PORTABLE` se probaron contra el original con una prueba diferencial en un
 emulador de MIPS (200 semillas cada una, sin diferencias; la herramienta está en el repositorio original).
 
-<!-- modern.py resumen, 2026-12-02 -->
 | clase | sitios (archivo, línea, bandera) | funciones | LEVEL | LEVEL2P | SHELL | SLUS |
 |---|---|---|---|---|---|---|
 | real | 140 | 183 | 79 | 68 | 36 | 0 |
@@ -244,7 +241,7 @@ de los arreglos salían **11**, y todas se corrigieron (CE3):
 | LEVEL | `VisTree_FindAt`, `Compartment_VisAtCamera` | la cámara (nodo visible) | `VisTree_FindAt` de `void` a `s32` con `return VisNode_Find(…)`, y `return` en la otra; idénticas |
 
 Ahora salen 0 de 1306. Quedaban 178 funciones con tipo de valor y sin `return` en algún camino (77 en LEVEL, 66 en
-LEVEL2P y 35 en SHELL) cuyo valor nadie usa; CG las pasó a `void` (research CG3), las 178 con el build idéntico, y con
+LEVEL2P y 35 en SHELL) cuyo valor nadie usa; se pasaron a `void` (research CG3), las 178 con el build idéntico, y con
 ellas `Commend_ShowPage`, `Compartment_Free` y `Sound_Init`, que devolvían el valor de una de ellas.
 
 **Llamadas por puntero** (CG3). `retval.py` también sigue cada `jalr` y marca las funciones cuya dirección se toma

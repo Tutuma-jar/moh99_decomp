@@ -13,6 +13,20 @@ escrito en C y con nombres, tipos y comentarios, que compilado con la toolchain 
 
 Sirve como base para leer cómo está hecho el juego, para mods y para empezar un puerto.
 
+Palabras que salen en todo el repositorio:
+
+- **Overlay**: un ejecutable sin cabecera que el SLUS carga en una zona fija de la RAM (`0x80039D90`); `SHELL.BIN`, `LEVEL.BIN`
+  y `LEVEL2P.BIN` se turnan en ella.
+- **Matching**: escribir el C de forma que el compilador de la época dé exactamente el código del original. Un **truco
+  de matching** es una forma de C que solo está para eso (macros `MATCH_*` de `include/common.h`).
+- **splat**: la herramienta que parte cada ejecutable original en ensamblador y datos (`asm/`, generado en tu máquina a
+  partir de tu disco) y escribe el linker script. Con `INCLUDE_ASM`, una unidad C incluye una función de ese asm (hoy
+  solo el SDK); con `-DSKIP_ASM` se compila solo el C, sin nada del juego (lo usa el CI).
+- **Huella**: los hashes de cada ejecutable (`config/checksums.*`) y de cada función (`config/fingerprints/`), con los
+  que el build y el CI comprueban el resultado sin distribuir el juego.
+- **research XN** («research BX1», «(CA1)»): cita de un hallazgo, que se busca por ese código en
+  [`docs/research.md`](docs/research.md).
+
 > Este repositorio **no contiene nada del juego**: ni ejecutables, ni datos, ni el ensamblador que se saca de ellos.
 > Para compilar hace falta una copia propia del disco.
 
@@ -34,7 +48,8 @@ Sirve como base para leer cómo está hecho el juego, para mods y para empezar u
 
 ## Preparar el disco
 
-1. Vuelca el disco a `.bin/.cue` y extrae su sistema de archivos (por ejemplo con `dumpsxiso`).
+1. Vuelca el disco a `.bin/.cue` y extrae su sistema de archivos (por ejemplo con `dumpsxiso`, de
+   [mkpsxiso](https://github.com/Lameguy64/mkpsxiso)).
 2. Ponlo en `disc/` (ignorado por git; puede ser un enlace simbólico):
 
    ```text
@@ -48,7 +63,7 @@ Sirve como base para leer cómo está hecho el juego, para mods y para empezar u
        └── DATA/, MOVIE/, ...
    ```
 
-3. Comprueba que es la versión correcta:
+3. Comprueba que es la versión correcta, desde la raíz del repositorio ya clonado:
 
    ```sh
    sha256sum -c config/checksums.sha256          # los cuatro ejecutables: OK
@@ -61,6 +76,7 @@ Para compilar solo hacen falta los cuatro ejecutables de `disc/extracted/`.
 ```sh
 git clone <url> moh && cd moh                 # basta un clon normal: setup.sh trae el submódulo tools/maspsx
 ln -s /ruta/a/tu/disc disc                    # o copia el directorio (ver «Preparar el disco»)
+sha256sum -c config/checksums.sha256          # los cuatro ejecutables: OK
 tools/setup.sh                                # toolchain y hook de git (≈2 min la primera vez)
 python3 tools/configure.py                    # comprueba la huella, saca el asm con splat y escribe build.ninja
 .venv/bin/ninja -j 2                          # compila, enlaza y verifica
@@ -128,7 +144,8 @@ ls build/SLUS_009.74 build/*.BIN         # los cuatro, con el cambio
 
 Resultado: con `health = 0x400000` el jugador empieza la misión 1 con salud 64 en vez de 128. Ojo: la de LEVEL2P
 puede estar en otro archivo (aquí, `src/level2p/main_loop.c`); los 40 módulos compartidos (`#include "../level/x.c"`)
-cambian los dos overlays.
+cambian los dos overlays. Como ninja se para en el primer ejecutable que no verifica, con un cambio en un módulo
+compartido usa `ninja -j 2 -k 0` para que se regeneren los dos.
 
 Para ver qué código da otra versión de una función sin tocar el fuente: escríbela entera en un archivo aparte y
 `tools/try_func.py` la compila en su unidad y la compara con el original (hace falta `ninja report` antes):
@@ -180,14 +197,15 @@ Los datos de los ejecutables (tablas, valores iniciales) no están en C: los sac
 compila como arriba:
 
 ```sh
-# g_Weapons (13 WeaponDef de 0x44 bytes en 0x80093640, src/level/level.h): clipSize (+0xA) del arma 12
+# g_Weapons (13 WeaponDef de 0x44 bytes en 0x80093640; WeaponDef en src/level/level.h): clipSize (+0xA) del arma 12
 grep -n '8009397A' asm/level/data/level_data.data.s      # .short 0x0008  ->  .short 0x0010
 .venv/bin/ninja -j 2
 ```
 
 Resultado: en la misión 1 el arma 12 lleva 16 balas en el cargador en vez de 8 (y 16 de reserva en vez de 24). El
 cambio se pierde cuando splat vuelve a sacar el asm (`configure.py` tras tocar `config/*.yaml` o `config/symbols*.txt`):
-guárdalo como parche, o escribe el valor desde C al cargar el nivel. `asm/` no se sube nunca (sale del juego).
+guarda una copia del `.s` antes de cambiarlo y el `diff -u` entre los dos fuera del repositorio (se vuelve a aplicar
+con `patch -p0`), o escribe el valor desde C al cargar el nivel. `asm/` no se sube nunca (sale del juego).
 
 ### Cambiar un nombre
 
@@ -239,7 +257,7 @@ hacerlo:
 - Una parte del SLUS (el dibujo, escrito a mano en asm en el original) está transliterada a C instrucción a
   instrucción: es C, pero no C legible ([`dibujo.md`](docs/motor/dibujo.md), [`plataforma.md`](docs/motor/plataforma.md)).
 - Los nombres son una lectura del código, con su confianza en `config/symbols*.txt` (`conf=alta|media|baja`). Quedan
-  60 en `conf=baja`: 49 de las bibliotecas PSY-Q sin nombre en ninguna fuente y 11 datos del juego.
+  60 en `conf=baja`, todos de las bibliotecas PSY-Q (funciones estáticas y datos sin nombre en ninguna fuente).
 - El build modificado (`ninja portable`) tiene poca holgura (ver «Añadir una función») y no hay herramienta incluida
   para montar el disco.
 - El código se compila solo con la toolchain de la época; compilarlo con un gcc moderno (para un puerto) está

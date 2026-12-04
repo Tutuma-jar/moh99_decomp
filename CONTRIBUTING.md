@@ -34,9 +34,10 @@ código, datos y nombres: «Cómo compilar» y «Cómo modificar» del [README](
    comparten el nombre). La receta de compilación vive solo en `config/units.json`. Cada símbolo lleva su origen y
    su confianza:
 
-   - `origen=`: `string` (lo dice una cadena del juego o de *Medal of Honor: Underground*), `sdk` (nombre de las
-     bibliotecas PSY-Q), `guess` (leído del código; el de casi todos), y unos pocos `read` (leído de quién lo escribe y
-     lo lee) y `rodata` (marcas de los grupos de cadenas).
+   - `origen=`: `guess` (leído del código; el de casi todos), `string` (lo dice una cadena del juego o de *Medal of
+     Honor: Underground*), `sdk` (nombre de las bibliotecas PSY-Q), y unos pocos de casos especiales: `read` (leído de
+     quién lo escribe y lo lee), `rodata` y `jtbl` (marcas de grupos de cadenas y de tablas de saltos), `constante` y
+     `kseg0` (números que splat tomaría por direcciones, con `ignore:True`).
    - `conf=alta`: una fuente externa exacta (firma byte a byte, cadena de depuración, nombre del SDK).
    - `conf=media`: una fuente externa por orden o semejanza, o una lectura del código sin ambigüedad.
    - `conf=baja`: una suposición. Se apunta como tal, con lo que se miró.
@@ -53,6 +54,14 @@ código, datos y nombres: «Cómo compilar» y «Cómo modificar» del [README](
 7. **Las citas de research se resuelven.** Si el código o un documento cita un código de research («research BX2»,
    «(CA1)»), tiene que estar como ancla en `docs/research.md`; un hallazgo nuevo con código propio se anota allí como
    ancla. `tools/anchors.py check` lo comprueba (también en el CI).
+
+## Cómo proponer un cambio
+
+Una rama y un pull request contra `main`. El CI pasa dos comprobaciones: `hygiene` (nada del juego en ningún commit y
+toda cita de research con su ancla) y `match` (tests y mismo código que `main` en las unidades que cambian). El CI no
+tiene el disco: no enlaza, no comprueba los SHA-1 y no compila `ninja portable` ni `ninja shifted`; eso lo dice la
+lista de la regla 1, en local, y conviene ponerlo en la descripción del pull request. Un mod o una función nueva
+entra si va dentro de `#ifdef PORTABLE` y deja el build normal idéntico.
 
 ## Trampas conocidas
 

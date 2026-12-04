@@ -7,7 +7,7 @@ Uso:
   python3 tools/hygiene.py --all-history       # todos los blobs de todo el historial
   python3 tools/hygiene.py --files F [F ...]   # archivos concretos del disco
 
-Sale con 13 si encuentra algo prohibido (research R9 de la feature 001).
+Sale con 13 si encuentra algo prohibido.
 """
 
 from __future__ import annotations

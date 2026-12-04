@@ -8,6 +8,11 @@ ese diario, por tema y con esos códigos como anclas (por qué el código es as�
 original, verificación), está en [`docs/research.md`](../research.md). Cómo compilar y cómo probar un cambio en el
 juego: «Cómo modificar» del [README](../../README.md).
 
+La auditoría revisó el código en cinco **ejes**, que algunos documentos citan por su letra: A, idéntico (el build da
+los cuatro SHA-1); B, verdadero (nombres, tipos y comentarios dicen lo que hace el código); C, limpio (los trucos de
+matching, detrás de macros que `-DPORTABLE` quita: `ninja portable`); D, desplazable (ninguna dirección fija entre
+ejecutables: `ninja shifted`); E, portable (qué depende de la PS1: [`plataforma.md`](plataforma.md)).
+
 ## Por dónde empezar
 
 1. [`arranque.md`](arranque.md): el SLUS, los overlays, el paso de SHELL a un nivel y vuelta, y el bucle de cada fotograma.
