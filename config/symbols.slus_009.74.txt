@@ -1,0 +1,9 @@
+// Símbolos que solo ve el SLUS: direcciones de la zona de los overlays (research BV2). Los overlays no leen este archivo:
+// en su espacio, esas direcciones son su propio código y datos.
+g_OverlayArea = 0x80039D90; // origen=guess conf=media (donde main carga cada overlay. Su primera palabra es el número del overlay cargado, g_OverlayId en cada overlay)
+// Entradas que cita la tabla g_Overlays, con el mismo nombre que en config/symbols.EXE.txt de cada overlay. El SLUS se
+// enlaza aparte de los overlays: con absolute:True splat las nombra y main_text2.c fija su valor. Si cambia una dirección,
+// hay que cambiar las tres copias (el overlay, esta y el .set).
+shell_entry = 0x8005FC28; // absolute:True origen=guess conf=media (entrada de SHELL.BIN, ver config/symbols.shell.txt)
+level_entry = 0x80064374; // absolute:True origen=guess conf=media (entrada de LEVEL.BIN, ver config/symbols.level.txt)
+level2p_entry = 0x8005F280; // absolute:True origen=guess conf=media (entrada de LEVEL2P.BIN, ver config/symbols.level2p.txt)

@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Archivos del juego: NUNCA se suben (ver CONTRIBUTING.md).
+# Cada colaborador pone su propia copia en disc/ (ver README).
+# ---------------------------------------------------------------------------
+disc/
+/disc
+*.bin
+*.BIN
+*.cue
+*.iso
+*.img
+SLUS_*
+!/config/*.yaml
+!/config/fingerprints/*.json
+*.TIM
+*.RSC
+*.STR
+*.VB
+
+# Rutas antiguas de la copia del juego (antes de moverla a disc/)
+Medal of Honor (USA)/
+moh_extraido/
+
+# ---------------------------------------------------------------------------
+# Todo lo que se deriva de los bytes del ejecutable: tampoco se sube.
+# ---------------------------------------------------------------------------
+# ensamblador y datos generados por splat, objetos de referencia de objdiff
+asm/
+assets/
+expected/
+# salida de compilación (la receta vive en config/units.json)
+build/
+*.o
+*.elf
+*.exe
+*.ld
+*.map
+*.d
+
+# Herramientas descargadas (se instalan con scripts, no se versionan)
+tools/bin/
+tools/cache/
+
+# ---------------------------------------------------------------------------
+# Entorno local
+# ---------------------------------------------------------------------------
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.claude/settings.local.json
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generado por tools/configure.py y ninja
+build.ninja
+.ninja_log
+.ninja_deps
+objdiff.json

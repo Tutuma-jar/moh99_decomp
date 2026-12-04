@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Rechaza commits con archivos del juego o derivados.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+PY=python3
+[[ -x .venv/bin/python ]] && PY=.venv/bin/python
+exec "$PY" tools/hygiene.py --staged

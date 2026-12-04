@@ -1,0 +1,835 @@
+// Única fuente de verdad de nombres.
+// Formato splat: nombre = 0xDIRECCIÓN; // type:func origen=<sdk|string|guess|ai> conf=<alta|media|baja>
+// En los comentarios no se puede usar ';' ni 'clave:valor' fuera de los atributos de splat.
+// (la procedencia usa '=' porque splat solo admite sus propios atributos con ':')
+__start = 0x8001DFD4; // type:func origen=guess conf=media (entry point de la cabecera PS-X EXE)
+__main = 0x8001E07C; // absolute:True origen=guess conf=media (etiqueta dentro del crt0, constructores globales. gcc la llama al principio de main)
+func_8001BA98 = 0x8001BA98; // type:func origen=guess conf=media (límite fijado para que splat sea estable. Son 8 bytes al principio del objeto MSC00 de LIBGTE, antes de InitGeom en 0x8001BAA0)
+func_8001D1D0 = 0x8001D1D0; // type:func origen=guess conf=media (límite fijado para que splat sea estable. Son 8 bytes al principio del objeto C114 de LIBAPI, antes de _96_remove en 0x8001D1D8)
+
+// Feature 004 (main_text2, arranque, memoria, CD y bucle principal)
+CdMakePath = 0x800362E8; // type:func origen=guess conf=media (ruta de CD con prefijo cdrom opcional, separador, mayúsculas y sufijo de versión)
+CdLoadFile = 0x800363FC; // type:func origen=string conf=media (carga un archivo del CD en dst o en un búfer nuevo, con hasta 32 búsquedas. Cadenas CDIO.CPP)
+CDCallback1 = 0x800369EC; // type:func origen=string conf=alta (cadena DsRead Failed in CDIO.CPP Line 549 (CDCallback1))
+CDCallback2 = 0x80036A70; // type:func origen=string conf=alta (cadena DsRead Failed in CDIO.CPP Line 567 (CDCallback2))
+ResetHeap = 0x80036AF8; // type:func origen=guess conf=media (vuelve a llamar a InitHeap con la base y el tamaño guardados)
+InitHeap = 0x80036B20; // type:func origen=string conf=alta (cadena Returning from InitHeap())
+malloc = 0x80036BF0; // type:func origen=guess conf=media (llama a HeapAlloc(size, 0, 0))
+HeapAlloc = 0x80036C14; // type:func origen=guess conf=media (reserva del heap propio con las interrupciones cortadas. Es C con dos asm en línea, research BE19)
+calloc = 0x80036DA0; // type:func origen=guess conf=media (llama a HeapCalloc(n, size, 0, 0))
+HeapCalloc = 0x80036DC4; // type:func origen=guess conf=media (reserva con HeapAlloc y pone a cero el bloque)
+free = 0x80036E44; // type:func origen=string conf=alta (devuelve un bloque al heap propio y lo junta con sus vecinos. Cadena Memory overrun detected during free(). Es C, research BE19)
+main = 0x80037060; // type:func origen=guess conf=media (la llama el crt0. Planificador de overlays que nunca vuelve)
+LoadOverlayFile = 0x80037318; // type:func origen=guess conf=media (CdLoadFile y FlushCache. La usa main para cargar los overlays)
+CdReadSectors = 0x80037370; // type:func origen=guess conf=media (DsRead síncrono con reintentos)
+CdGetRootDir = 0x8003740C; // type:func origen=guess conf=media (lee el descriptor de volumen (sector 16) y devuelve el directorio raíz)
+CdSearchFile = 0x800374EC; // type:func origen=string conf=media (sustituta propia de DsSearchFile (cadenas DsSearchFile ERROR) con caché de directorios)
+CdFindInDir = 0x80037A0C; // type:func origen=guess conf=media (busca un nombre en un directorio ISO 9660)
+StrEqual = 0x80037BB4; // type:func origen=guess conf=media (compara dos cadenas por longitud y bytes)
+DirCacheAdd = 0x80037C70; // type:func origen=guess conf=media (añade una entrada a la caché circular de directorios)
+
+// --- BEGIN SDK (nombres de las bibliotecas PSY-Q por sus firmas; no editar a mano) ---
+SetSp = 0x8001535C; // type:func origen=sdk conf=alta lib=libapi obj=a39
+ratan2 = 0x8001536C; // type:func origen=sdk conf=alta lib=libgte obj=ratan
+memcpy = 0x800154EC; // type:func origen=sdk conf=alta lib=libc2 obj=memcpy
+rand = 0x8001552C; // type:func origen=sdk conf=alta lib=libc2 obj=rand
+srand = 0x8001555C; // type:func origen=sdk conf=alta lib=libc2 obj=rand
+ApplyRotMatrix = 0x8001556C; // type:func origen=sdk conf=alta lib=libgte obj=mtx_005
+SpuSetVoiceADSRAttr = 0x8001559C; // type:func origen=sdk conf=alta lib=libspu obj=s_svada
+SpuSetTransferStartAddr = 0x800156DC; // type:func origen=sdk conf=alta lib=libspu obj=s_stsa
+SpuSetVoicePitch = 0x800157BC; // type:func origen=sdk conf=alta lib=libspu obj=s_svp
+SsInit = 0x8001582C; // type:func origen=sdk conf=alta lib=libsnd obj=ssinit_c
+SpuSetCommonCDMix = 0x8001586C; // type:func origen=sdk conf=alta lib=libspu obj=s_sccm
+memset = 0x800158AC; // type:func origen=sdk conf=alta lib=libc2 obj=memset
+SpuSetKey = 0x800158DC; // type:func origen=sdk conf=alta lib=libspu obj=s_sk
+printf = 0x80015B28; // type:func origen=sdk conf=alta lib=libc2 obj=printf
+SpuSetCommonMasterVolume = 0x80015B68; // type:func origen=sdk conf=alta lib=libspu obj=s_scmv
+SpuGetVoiceVolume = 0x80015B88; // type:func origen=sdk conf=alta lib=libspu obj=s_gvv
+SpuSetCommonCDVolume = 0x80015BE8; // type:func origen=sdk conf=alta lib=libspu obj=s_sccv
+SpuSetVoiceVolume = 0x80015C08; // type:func origen=sdk conf=alta lib=libspu obj=s_svv
+SpuIsTransferCompleted = 0x80015C88; // type:func origen=sdk conf=alta lib=libspu obj=s_itc
+SpuSetVoiceStartAddr = 0x80015D38; // type:func origen=sdk conf=alta lib=libspu obj=s_svsa
+VSync = 0x80015DB8; // type:func origen=sdk conf=alta lib=libetc obj=vsync
+RotMatrixX = 0x80015FC8; // type:func origen=sdk conf=alta lib=libgte obj=fgo_04
+SetLineG2 = 0x80016168; // type:func origen=sdk conf=alta lib=libgpu obj=p28
+SquareRoot0 = 0x80016188; // type:func origen=sdk conf=alta lib=libgte obj=msc01
+TransMatrix = 0x80016218; // type:func origen=sdk conf=alta lib=libgte obj=mtx_07
+RotMatrixY = 0x80016248; // type:func origen=sdk conf=alta lib=libgte obj=fgo_05
+ApplyMatrixLV = 0x800163E8; // type:func origen=sdk conf=alta lib=libgte obj=mtx_004
+RotTrans = 0x80016548; // type:func origen=sdk conf=alta lib=libgte obj=smp_04
+OuterProduct12 = 0x80016578; // type:func origen=sdk conf=alta lib=libgte obj=smp_00_9
+ScaleMatrix = 0x800165D8; // type:func origen=sdk conf=alta lib=libgte obj=mtx_08
+__builtin_new = 0x80016718; // type:func origen=sdk conf=alta lib=libsn obj=_op_new
+RotMatrix = 0x8001676C; // type:func origen=sdk conf=alta lib=libgte obj=fgo_01
+RotTransSV = 0x80016B30; // type:func origen=sdk conf=alta lib=libgte obj=smp_01_1
+DsRead = 0x80019220; // type:func origen=sdk conf=alta lib=libds obj=dsread
+DsReadSync = 0x800195D0; // type:func origen=sdk conf=alta lib=libds obj=dsread
+DsReadCallback = 0x80019640; // type:func origen=sdk conf=alta lib=libds obj=dsread
+DsReadBreak = 0x80019654; // type:func origen=sdk conf=alta lib=libds obj=dsread
+DsReadMode = 0x80019710; // type:func origen=sdk conf=alta lib=libds obj=dsread
+EnableEvent = 0x80019730; // type:func origen=sdk conf=alta lib=libapi obj=a12
+DS_CQ_flush = 0x8001985C; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsInit = 0x80019E20; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsReset = 0x80019F64; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsCommand = 0x8001A070; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsPacket = 0x8001A2B4; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+_DsPacket2 = 0x8001A2E8; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsSync = 0x8001A658; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsReady = 0x8001A848; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+DsQueueLen = 0x8001A8DC; // type:func origen=sdk conf=alta lib=libds obj=dssys_2
+strcat = 0x8001ABC8; // type:func origen=sdk conf=alta lib=libc2 obj=strcat
+OpenEvent = 0x8001AC78; // type:func origen=sdk conf=alta lib=libapi obj=a08
+strlen = 0x8001AC88; // type:func origen=sdk conf=alta lib=libc2 obj=strlen
+strcmp = 0x8001ACC8; // type:func origen=sdk conf=alta lib=libc2 obj=strcmp
+ExitCriticalSection = 0x8001AD38; // type:func origen=sdk conf=alta lib=libapi obj=a37
+strcpy = 0x8001AD48; // type:func origen=sdk conf=alta lib=libc2 obj=strcpy
+DsFlush = 0x8001AD98; // type:func origen=sdk conf=alta lib=libds obj=d2_005
+EnterCriticalSection = 0x8001AF88; // type:func origen=sdk conf=alta lib=libapi obj=a36
+RotMatrixYXZ = 0x8001AF98; // type:func origen=sdk conf=alta lib=libgte obj=fgo_02
+PadInitDirect = 0x8001B228; // type:func origen=sdk conf=alta lib=libpad obj=pddirini
+PadInfoMode = 0x8001B2D8; // type:func origen=sdk conf=alta lib=libpad obj=pdent3
+PadGetState = 0x8001B3D8; // type:func origen=sdk conf=alta lib=libpad obj=pdent2
+PadStartCom = 0x8001B4A8; // type:func origen=sdk conf=alta lib=libpad obj=pdmaiini
+PadStopCom = 0x8001B574; // type:func origen=sdk conf=alta lib=libpad obj=pdmaiini
+PadSetActAlign = 0x8001B5B8; // type:func origen=sdk conf=alta lib=libpad obj=pdcmd2
+PadSetMainMode = 0x8001B728; // type:func origen=sdk conf=alta lib=libpad obj=pdcmd3
+PadSetAct = 0x8001B888; // type:func origen=sdk conf=alta lib=libpad obj=pdcmd1
+SetDrawMode = 0x8001B8C8; // type:func origen=sdk conf=alta lib=libgpu obj=p41
+GetTPage = 0x8001B968; // type:func origen=sdk conf=alta lib=libgpu obj=p00
+SetPolyF4 = 0x8001B9A8; // type:func origen=sdk conf=alta lib=libgpu obj=p16
+SetDrawTPage = 0x8001B9C8; // type:func origen=sdk conf=alta lib=libgpu obj=p33
+SetPolyFT4 = 0x8001B9F8; // type:func origen=sdk conf=alta lib=libgpu obj=p17
+GetClut = 0x8001BA18; // type:func origen=sdk conf=alta lib=libgpu obj=p01
+SetSemiTrans = 0x8001BA38; // type:func origen=sdk conf=alta lib=libgpu obj=p10
+SetGeomScreen = 0x8001BA68; // type:func origen=sdk conf=alta lib=libgte obj=reg13
+SetGeomOffset = 0x8001BA78; // type:func origen=sdk conf=alta lib=libgte obj=reg12
+InitGeom = 0x8001BAA0; // type:func origen=sdk conf=alta lib=libgte obj=msc00
+SetDefDrawEnv = 0x8001BB28; // type:func origen=sdk conf=alta lib=libgpu obj=e03
+SetDefDispEnv = 0x8001BBE8; // type:func origen=sdk conf=alta lib=libgpu obj=e04
+TransposeMatrix = 0x8001BC28; // type:func origen=sdk conf=alta lib=libgte obj=fgo_00
+SquareRoot12 = 0x8001BC68; // type:func origen=sdk conf=alta lib=libgte obj=msc09
+MulMatrix2 = 0x8001BD08; // type:func origen=sdk conf=alta lib=libgte obj=mtx_04
+sprintf = 0x8001BE18; // type:func origen=sdk conf=alta lib=libc2 obj=sprintf
+SpuSetIRQCallback = 0x8001C698; // type:func origen=sdk conf=alta lib=libspu obj=s_sic
+SetFogNear = 0x8001C6D8; // type:func origen=sdk conf=alta lib=libgte obj=fog_01
+SetSprt = 0x8001C748; // type:func origen=sdk conf=alta lib=libgpu obj=p22
+RotMatrixZ = 0x8001C768; // type:func origen=sdk conf=alta lib=libgte obj=fgo_06
+rcos = 0x8001C908; // type:func origen=sdk conf=alta lib=libgte obj=geo_01
+rsin = 0x8001C9A8; // type:func origen=sdk conf=alta lib=libgte obj=geo_00
+sin_1 = 0x8001C9E4; // type:func origen=sdk conf=alta lib=libgte obj=geo_00
+SpuGetVoicePitch = 0x8001D120; // type:func origen=sdk conf=alta lib=libspu obj=s_gvp
+DisableEvent = 0x8001D1A0; // type:func origen=sdk conf=alta lib=libapi obj=a13
+_96_remove = 0x8001D1D8; // type:func origen=sdk conf=alta lib=libapi obj=c114
+__divsf3 = 0x8001D1F0; // type:func origen=sdk conf=alta lib=libmath obj=divsf3
+__fixunssfsi = 0x8001D340; // type:func origen=sdk conf=alta lib=libmath obj=fixusfsi
+__subsf3 = 0x8001D3F0; // type:func origen=sdk conf=alta lib=libmath obj=subsf3
+__mulsf3 = 0x8001D450; // type:func origen=sdk conf=alta lib=libmath obj=mulsf3
+__floatsisf = 0x8001D590; // type:func origen=sdk conf=alta lib=libmath obj=fltsisf
+__gesf2 = 0x8001D660; // type:func origen=sdk conf=alta lib=libmath obj=gesf2
+__lesf2 = 0x8001D700; // type:func origen=sdk conf=alta lib=libmath obj=lesf2
+__gtsf2 = 0x8001D7E0; // type:func origen=sdk conf=alta lib=libmath obj=gtsf2
+__ltsf2 = 0x8001D880; // type:func origen=sdk conf=alta lib=libmath obj=ltsf2
+__addsf3 = 0x8001D930; // type:func origen=sdk conf=alta lib=libmath obj=addsf3
+ApplyMatrixSV = 0x8001DAE0; // type:func origen=sdk conf=alta lib=libgte obj=mtx_06
+SetLineF2 = 0x8001DB40; // type:func origen=sdk conf=alta lib=libgpu obj=p27
+OpenTIM = 0x8001DB80; // type:func origen=sdk conf=alta lib=libgpu obj=t00
+ReadTIM = 0x8001DB90; // type:func origen=sdk conf=alta lib=libgpu obj=t00
+AddPrim = 0x8001DD10; // type:func origen=sdk conf=alta lib=libgpu obj=p06
+SpuSetTransferMode = 0x8001DD50; // type:func origen=sdk conf=alta lib=libspu obj=s_stm
+SpuSetIRQ = 0x8001DD80; // type:func origen=sdk conf=alta lib=libspu obj=s_si
+SpuSetVoiceLoopStartAddr = 0x8001DEC0; // type:func origen=sdk conf=alta lib=libspu obj=s_svlsa
+SpuSetTransferCallback = 0x8001DF40; // type:func origen=sdk conf=alta lib=libspu obj=s_stc
+SpuSetIRQAddr = 0x8001DF70; // type:func origen=sdk conf=alta lib=libspu obj=s_sia
+__builtin_delete = 0x8001DFB0; // type:func origen=sdk conf=alta lib=libsn obj=_op_dele
+FlushCache = 0x8001E10C; // type:func origen=sdk conf=alta lib=libapi obj=c68
+__fixsfsi = 0x8001E11C; // type:func origen=sdk conf=alta lib=libmath obj=fixsfsi
+LoadClut = 0x8001E1CC; // type:func origen=sdk conf=alta lib=libgpu obj=e01
+LoadClut2 = 0x8001E23C; // type:func origen=sdk conf=alta lib=libgpu obj=e02
+tolower = 0x8001E2AC; // type:func origen=sdk conf=alta lib=libc2 obj=ctype_2
+SsSetSerialVol = 0x8001E2EC; // type:func origen=sdk conf=alta lib=libsnd obj=sssv
+bzero = 0x8001E3FC; // type:func origen=sdk conf=alta lib=libc2 obj=bzero
+SsUtSetVVol = 0x8001E42C; // type:func origen=sdk conf=alta lib=libsnd obj=ut_vvol4
+SsSetMono = 0x8001E4BC; // type:func origen=sdk conf=alta lib=libsnd obj=vs_mono
+SsSetStereo = 0x8001E4CC; // type:func origen=sdk conf=alta lib=libsnd obj=vs_mono
+SsSetMVol = 0x8001E4DC; // type:func origen=sdk conf=alta lib=libsnd obj=sssmv
+SsSetMute = 0x8001E52C; // type:func origen=sdk conf=alta lib=libsnd obj=sssm
+SetTexWindow = 0x8001E57C; // type:func origen=sdk conf=alta lib=libgpu obj=p38
+SetRotMatrix = 0x8001E5EC; // type:func origen=sdk conf=alta lib=libgte obj=mtx_09
+RotTransPers = 0x8001E61C; // type:func origen=sdk conf=alta lib=libgte obj=smp_02
+toupper = 0x8001E64C; // type:func origen=sdk conf=alta lib=libc2 obj=ctype_1
+StCdInterrupt = 0x8001E68C; // type:func origen=sdk conf=alta lib=libcd obj=c_011
+StUnSetRing = 0x8001F17C; // type:func origen=sdk conf=alta lib=libcd obj=c_003
+StSetStream = 0x8001F1FC; // type:func origen=sdk conf=alta lib=libcd obj=c_005
+DsRead2 = 0x8001F28C; // type:func origen=sdk conf=alta lib=libds obj=dsread2
+SsGetSerialVol = 0x8001F38C; // type:func origen=sdk conf=alta lib=libsnd obj=ssgsv
+StSetRing = 0x8001F46C; // type:func origen=sdk conf=alta lib=libcd obj=cdrom
+StGetNext = 0x8001F49C; // type:func origen=sdk conf=alta lib=libcd obj=c_009
+StFreeRing = 0x8001F5CC; // type:func origen=sdk conf=alta lib=libcd obj=c_007
+SsUtSetReverbDepth = 0x8001F70C; // type:func origen=sdk conf=alta lib=libsnd obj=ut_rdep
+SsVabTransBody = 0x8001FB68; // type:func origen=sdk conf=alta lib=libsnd obj=vs_vtb
+SsVabTransCompleted = 0x8001FC28; // type:func origen=sdk conf=alta lib=libsnd obj=vs_vtc
+SsUtSetReverbType = 0x8001FC78; // type:func origen=sdk conf=alta lib=libsnd obj=ut_rev
+SsVabOpenHead = 0x8001FD18; // type:func origen=sdk conf=alta lib=libsnd obj=vs_vh2
+SsSetTickMode = 0x8001FDB8; // type:func origen=sdk conf=alta lib=libsnd obj=sstick
+SsUtGetVBaddrInSB = 0x80020218; // type:func origen=sdk conf=alta lib=libsnd obj=ut_gvba
+SpuWrite0 = 0x80020268; // type:func origen=sdk conf=alta lib=libspu obj=s_w0
+SpuSetKeyOnWithAttr = 0x800203C8; // type:func origen=sdk conf=alta lib=libspu obj=s_skowa
+SsVabClose = 0x80020418; // type:func origen=sdk conf=alta lib=libsnd obj=vs_vab
+SsEnd = 0x800204C8; // type:func origen=sdk conf=alta lib=libsnd obj=ssend
+SpuGetVoiceAttr = 0x80020578; // type:func origen=sdk conf=alta lib=libspu obj=s_gva
+SsSetSerialAttr = 0x80020968; // type:func origen=sdk conf=alta lib=libsnd obj=sssattr
+SetLightMatrix = 0x80020A28; // type:func origen=sdk conf=alta lib=libgte obj=mtx_10
+SetBackColor = 0x80020A58; // type:func origen=sdk conf=alta lib=libgte obj=reg10
+SetColorMatrix = 0x80020A78; // type:func origen=sdk conf=alta lib=libgte obj=mtx_11
+MulMatrix = 0x80020AA8; // type:func origen=sdk conf=alta lib=libgte obj=mtx_03
+SetTransMatrix = 0x80020BB8; // type:func origen=sdk conf=alta lib=libgte obj=mtx_12
+MulMatrix0 = 0x80020BD8; // type:func origen=sdk conf=alta lib=libgte obj=mtx_000
+__extendsfdf2 = 0x80020D08; // type:func origen=sdk conf=alta lib=libmath obj=extsfdf2
+__gtdf2 = 0x80020E68; // type:func origen=sdk conf=alta lib=libmath obj=gtdf2
+SpuClearReverbWorkArea = 0x80021940; // type:func origen=sdk conf=alta lib=libspu obj=s_crwa
+_SsInit = 0x80021AE0; // type:func origen=sdk conf=alta lib=libsnd obj=ssinit
+_SpuInit = 0x80021B80; // type:func origen=sdk conf=alta lib=libspu obj=s_ini
+SpuStart = 0x80021C68; // type:func origen=sdk conf=alta lib=libspu obj=s_ini
+prnt = 0x80021CE0; // type:func origen=sdk conf=alta lib=libc2 obj=prnt
+TestEvent = 0x80022380; // type:func origen=sdk conf=alta lib=libapi obj=a11
+startIntrVSync = 0x80022390; // type:func origen=sdk conf=alta lib=libetc obj=intr_vb
+puts = 0x800224B0; // type:func origen=sdk conf=alta lib=libc2 obj=puts
+ChangeClearPAD = 0x80022510; // type:func origen=sdk conf=alta lib=libapi obj=a91
+ChangeClearRCnt = 0x80022520; // type:func origen=sdk conf=alta lib=libapi obj=l10
+GPU_cw = 0x80022550; // type:func origen=sdk conf=alta lib=libapi obj=c73
+DsStartReadySystem = 0x8002257C; // type:func origen=sdk conf=alta lib=libds obj=dsready
+DsEndReadySystem = 0x80022600; // type:func origen=sdk conf=alta lib=libds obj=dsready
+DsReadySystemMode = 0x80022664; // type:func origen=sdk conf=alta lib=libds obj=dsready
+ER_active = 0x80022AB4; // type:func origen=sdk conf=alta lib=libds obj=dsready
+ER_clear = 0x80022AC4; // type:func origen=sdk conf=alta lib=libds obj=dsready
+DsLastPos = 0x80022B1C; // type:func origen=sdk conf=alta lib=libds obj=d3_008
+_padInitDirPort = 0x80025A6C; // type:func origen=sdk conf=alta lib=libpad obj=pddirres
+_dirFailAuto = 0x8002639C; // type:func origen=sdk conf=alta lib=libpad obj=pddirres
+SysDeqIntRP = 0x800264AC; // type:func origen=sdk conf=alta lib=libapi obj=l03
+SysEnqIntRP = 0x800264BC; // type:func origen=sdk conf=alta lib=libapi obj=l02
+_patch_gte = 0x800264CC; // type:func origen=sdk conf=alta lib=libgte obj=patchgte
+memchr = 0x800265AC; // type:func origen=sdk conf=alta lib=libc2 obj=memchr
+memmove = 0x800265FC; // type:func origen=sdk conf=alta lib=libc obj=memmove (misma función también en libc2)
+_SpuCallback = 0x8002666C; // type:func origen=sdk conf=alta lib=libspu obj=s_cb
+SetDQA = 0x8002669C; // type:func origen=sdk conf=alta lib=libgte obj=reg03_14
+SetDQB = 0x800266AC; // type:func origen=sdk conf=alta lib=libgte obj=reg03_15
+HookEntryInt = 0x800266F8; // type:func origen=sdk conf=alta lib=libapi obj=a25
+startIntrDMA = 0x80026708; // type:func origen=sdk conf=alta lib=libetc obj=intr_dma
+ReturnFromException = 0x800269A8; // type:func origen=sdk conf=alta lib=libapi obj=a23
+ResetEntryInt = 0x800269B8; // type:func origen=sdk conf=alta lib=libapi obj=a24
+SpuQuit = 0x800269C8; // type:func origen=sdk conf=alta lib=libspu obj=s_q
+_err_math = 0x80026A48; // type:func origen=sdk conf=alta lib=libmath obj=ferr
+__negsf2 = 0x80026AB8; // type:func origen=sdk conf=alta lib=libmath obj=negsf2
+SpuSetCommonAttr = 0x80027EA4; // type:func origen=sdk conf=alta lib=libspu obj=s_sca
+open = 0x80028224; // type:func origen=sdk conf=alta lib=libapi obj=a50
+close = 0x80028234; // type:func origen=sdk conf=alta lib=libapi obj=a54
+lseek = 0x80028244; // type:func origen=sdk conf=alta lib=libapi obj=a51
+read = 0x80028254; // type:func origen=sdk conf=alta lib=libapi obj=a52
+write = 0x80028264; // type:func origen=sdk conf=alta lib=libapi obj=a53
+firstfile = 0x80028274; // type:func origen=sdk conf=alta lib=libapi obj=first
+nextfile = 0x80028514; // type:func origen=sdk conf=alta lib=libapi obj=a67
+_bu_init = 0x80028524; // type:func origen=sdk conf=alta lib=libapi obj=c112 (misma función también en libcard)
+erase = 0x80028534; // type:func origen=sdk conf=alta lib=libapi obj=a69
+_SsVmFlush = 0x80028544; // type:func origen=sdk conf=alta lib=libsnd obj=vm_f
+SpuSetMute = 0x80028A14; // type:func origen=sdk conf=alta lib=libspu obj=s_sm
+init_ring_status = 0x80028A94; // type:func origen=sdk conf=alta lib=libcd obj=c_008
+StSetMask = 0x80028BB0; // type:func origen=sdk conf=alta lib=libcd obj=c_010
+SpuGetCommonAttr = 0x80028BD0; // type:func origen=sdk conf=alta lib=libspu obj=s_gca
+StClearRing = 0x80028EE0; // type:func origen=sdk conf=alta lib=libcd obj=c_002
+SpuSetReverbModeParam = 0x80028F40; // type:func origen=sdk conf=alta lib=libspu obj=s_srmp
+_spu_setInTransfer = 0x80029420; // type:func origen=sdk conf=alta lib=libspu obj=s_it
+_spu_getInTransfer = 0x80029448; // type:func origen=sdk conf=alta lib=libspu obj=s_it
+SpuSetReverb = 0x80029460; // type:func origen=sdk conf=alta lib=libspu obj=s_sr
+SpuMalloc = 0x80029920; // type:func origen=sdk conf=alta lib=libspu obj=s_m_m
+SsSeqCalledTbyT = 0x80029BF0; // type:func origen=sdk conf=alta lib=libsnd obj=sscall
+WaitEvent = 0x80029E60; // type:func origen=sdk conf=alta lib=libapi obj=a10
+SpuSetVoiceAttr = 0x80029E70; // type:func origen=sdk conf=alta lib=libspu obj=s_sva
+SpuFree = 0x8002A470; // type:func origen=sdk conf=alta lib=libspu obj=s_m_f
+_spu_note2pitch = 0x8002A4F0; // type:func origen=sdk conf=alta lib=libspu obj=s_n2p
+_spu_pitch2note = 0x8002A5C0; // type:func origen=sdk conf=alta lib=libspu obj=s_n2p
+atoi = 0x8002A6F0; // type:func origen=sdk conf=alta lib=libc2 obj=atoi_0
+_dbl_shift = 0x8002A820; // type:func origen=sdk conf=alta lib=libmath obj=dbshift
+DeliverEvent = 0x8002A8E0; // type:func origen=sdk conf=alta lib=libapi obj=a07
+_SsVmInit = 0x8002A980; // type:func origen=sdk conf=alta lib=libsnd obj=vm_init
+_SpuDataCallback = 0x8002ACD0; // type:func origen=sdk conf=alta lib=libspu obj=s_dcb
+_exit = 0x8002AE38; // type:func origen=sdk conf=alta lib=libapi obj=c58
+CD_getsector2 = 0x8002AE68; // type:func origen=sdk conf=alta lib=libcd obj=bios_3
+CD_getsector = 0x8002AF58; // type:func origen=sdk conf=alta lib=libcd obj=bios_2
+CloseEvent = 0x8002B058; // type:func origen=sdk conf=alta lib=libapi obj=a09
+firstfile2 = 0x8002B068; // type:func origen=sdk conf=alta lib=libapi obj=a66
+strncpy = 0x8002B078; // type:func origen=sdk conf=alta lib=libc2 obj=strncpy
+SpuGetVoiceEnvelope = 0x8002B0F8; // type:func origen=sdk conf=alta lib=libspu obj=s_gvex
+SpuSetNoiseVoice = 0x8002B118; // type:func origen=sdk conf=alta lib=libspu obj=s_snv
+SpuGetReverbVoice = 0x8002B148; // type:func origen=sdk conf=alta lib=libspu obj=s_grv
+SpuSetReverbVoice = 0x8002B178; // type:func origen=sdk conf=alta lib=libspu obj=s_srv
+SpuGetNoiseVoice = 0x8002B1A8; // type:func origen=sdk conf=alta lib=libspu obj=s_gnv
+_spu_setReverbAttr = 0x8002B1D8; // type:func origen=sdk conf=alta lib=libspu obj=s_sra
+_SsReadDeltaValue = 0x8002B6A8; // type:func origen=sdk conf=alta lib=libsnd obj=miditime
+_SsVmDamperOff = 0x8002B758; // type:func origen=sdk conf=alta lib=libsnd obj=vm_doff
+_spu_gcSPU = 0x8002B768; // type:func origen=sdk conf=alta lib=libspu obj=s_m_int
+_SsSndPlay = 0x8002BA68; // type:func origen=sdk conf=alta lib=libsnd obj=play
+_SsSndCrescendo = 0x8002BA98; // type:func origen=sdk conf=alta lib=libsnd obj=cres
+_SsSndTempo = 0x8002BCA8; // type:func origen=sdk conf=alta lib=libsnd obj=tempo
+_SsSndPause = 0x8002BEC8; // type:func origen=sdk conf=alta lib=libsnd obj=pause
+_SsSndReplay = 0x8002BF68; // type:func origen=sdk conf=alta lib=libsnd obj=replay
+todigit = 0x8002C148; // type:func origen=sdk conf=alta lib=libc2 obj=todigit
+SpuInitMalloc = 0x8002C1B8; // type:func origen=sdk conf=alta lib=libspu obj=s_m_init
+_SsVmKeyOffNow = 0x8002C218; // type:func origen=sdk conf=alta lib=libsnd obj=vm_nowof
+_SpuSetAnyVoice = 0x8002C2D8; // type:func origen=sdk conf=alta lib=libspu obj=s_sav
+_SpuGetAnyVoice = 0x8002C598; // type:func origen=sdk conf=alta lib=libspu obj=s_gav
+_SsVmVSetUp = 0x8002C5C8; // type:func origen=sdk conf=alta lib=libsnd obj=vm_vsu
+_SsSeqPlay = 0x8002C688; // type:func origen=sdk conf=alta lib=libsnd obj=midiread
+_SsSeqGetEof = 0x8002C784; // type:func origen=sdk conf=alta lib=libsnd obj=midiread
+_SsGetSeqData = 0x8002C9C8; // type:func origen=sdk conf=alta lib=libsnd obj=midiread
+_SsVmSetSeqVol = 0x8002CD78; // type:func origen=sdk conf=alta lib=libsnd obj=vm_seq
+_SsVmGetSeqVol = 0x8002D2E4; // type:func origen=sdk conf=alta lib=libsnd obj=vm_seq
+_SsVmSeqKeyOff = 0x8002D348; // type:func origen=sdk conf=alta lib=libsnd obj=vm_seq
+_SsSndNextSep = 0x8002D3F8; // type:func origen=sdk conf=alta lib=libsnd obj=next
+// --- END SDK ---
+
+// .rodata de main_text2 nombrada desde C: se queda como INCLUDE_RODATA
+s_NoRootDirectory = 0x80036200; // force_not_migration:True origen=string conf=alta
+s_FileFmt = 0x80036230; // force_not_migration:True origen=string conf=alta
+s_PosSizeFmt = 0x8003623C; // force_not_migration:True origen=string conf=alta
+s_FileNotFound = 0x8003624C; // force_not_migration:True origen=string conf=alta
+s_DirNotFound = 0x8003627C; // force_not_migration:True origen=string conf=alta
+s_FileNotFound2 = 0x800362B4; // force_not_migration:True origen=string conf=alta
+D_80000000 = 0x80000000; // ignore:True origen=kseg0 conf=alta (base de KSEG0 en los OR de direcciones, no es un dato)
+D_80002204 = 0x80002204; // ignore:True origen=kseg0 conf=alta (KSEG0 + desplazamiento 0x2204, no es un dato)
+ResetGraph = 0x80016B60; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, cadena ResetGraph)
+SetGraphDebug = 0x80016CD4; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+GetGraphDebug = 0x80016D30; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, devuelve el nivel de depuración)
+DrawSyncCallback = 0x80016D40; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+SetDispMask = 0x80016DA0; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+DrawSync = 0x80016E38; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+checkRECT = 0x80016EA0; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática)
+ClearImage = 0x80016FBC; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+LoadImage = 0x8001704C; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, pasa la cadena LoadImage a checkRECT)
+MoveImage = 0x800170AC; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+ClearOTag = 0x80017164; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+ClearOTagR = 0x8001722C; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+DrawOTag = 0x800172D8; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+PutDrawEnv = 0x80017348; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+PutDispEnv = 0x80017408; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+SetDrawEnv = 0x80017900; // type:func origen=sdk conf=media (libgpu SYS.OBJ)
+SetDrawEnv2 = 0x80017AF8; // type:func origen=sdk conf=media (libgpu SYS.OBJ, versión estática de SetDrawEnv que usa PutDrawEnv. Con el fondo alineado a 64 borra con la orden de relleno 0x02. Nombre de PSY-Q 4.0 por orden)
+get_mode = 0x80017D68; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+get_cs = 0x80017D88; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+get_ce = 0x80017E20; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+get_ofs = 0x80017EB8; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+get_tw = 0x80017ED4; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+_status = 0x80017F54; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_otc = 0x80017F6C; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_clr = 0x8001804C; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_dws = 0x8001827C; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_drs = 0x800184B8; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_ctl = 0x80018738; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_getctl = 0x8001874C; // type:func origen=sdk conf=media (libgpu SYS.OBJ, vacía en esta versión. Nombre de PSY-Q 4.0, entre _ctl y _cwb)
+_cwb = 0x80018754; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_cwc = 0x80018794; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_param = 0x800187DC; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_addque = 0x8001880C; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_addque2 = 0x80018830; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_exeque = 0x80018AE0; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_reset = 0x80018D40; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática de la tabla de la GPU)
+_sync = 0x80018E7C; // type:func origen=sdk conf=media (libgpu SYS.OBJ, estática de la tabla de la GPU)
+set_alarm = 0x80018FB8; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+get_alarm = 0x80018FEC; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+_version = 0x80019130; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, estática)
+_GPU_ResetCallback = 0x800191D0; // type:func origen=sdk conf=alta (libgpu SYS.OBJ)
+GPU_memset = 0x800191F8; // type:func origen=sdk conf=alta (libgpu SYS.OBJ, la estática memset)
+FntPrint = 0x8001F79C; // type:func origen=sdk conf=alta (libgpu FONT.OBJ)
+SpuGetAllKeysStatus = 0x80015A9C; // type:func origen=sdk conf=media (libspu SR_GAKS.OBJ)
+_SpuIsInAllocateArea_ = 0x8002A8F0; // type:func origen=sdk conf=media (libspu, recorre la lista de bloques reservados. 1 si la dirección queda antes del final de alguno)
+VectorNormalS = 0x800169FC; // type:func origen=sdk conf=alta (libgte MSC02.OBJ, asm a mano con las entradas VectorNormal en +0x14 y VectorNormalSS en +0x44)
+VectorNormal_Core = 0x80016A70; // type:func origen=sdk conf=media (libgte MSC02.OBJ, estática común de las tres VectorNormal)
+SetRCnt = 0x8001AA90; // type:func origen=sdk conf=alta (libapi COUNTER.OBJ)
+StartRCnt = 0x8001AB2C; // type:func origen=sdk conf=alta (libapi COUNTER.OBJ)
+StopRCnt = 0x8001AB5C; // type:func origen=sdk conf=alta (libapi COUNTER.OBJ)
+ResetRCnt = 0x8001AB90; // type:func origen=sdk conf=alta (libapi COUNTER.OBJ)
+_SsStart = 0x8001FF08; // type:func origen=sdk conf=alta (libsnd SSSTART.OBJ)
+SsStart2 = 0x80020138; // type:func origen=sdk conf=alta (libsnd SSSTART.OBJ, llama a _SsStart con 0)
+_SsTrapIntrVSync = 0x80020158; // type:func origen=sdk conf=alta (libsnd SSSTART.OBJ)
+_SsSeqCalledTbyT_1per2 = 0x800201A4; // type:func origen=sdk conf=media (libsnd SSSTART.OBJ)
+_spu_init = 0x80020F48; // type:func origen=sdk conf=media (libspu SPU.OBJ)
+_spu_FwriteByIO = 0x800211C8; // type:func origen=sdk conf=media (libspu SPU.OBJ)
+_spu_FiDMA = 0x80021388; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_t = 0x80021444; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_Fw = 0x800216C4; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_FsetRXX = 0x80021748; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_FsetRXXa = 0x8002178C; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_FsetPCR = 0x80021830; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_FsetDelayW = 0x80021888; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_FsetDelayR = 0x800218B0; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_spu_Fw1ts = 0x800218D8; // type:func origen=sdk conf=alta (libspu SPU.OBJ)
+_putchar = 0x8002AD00; // type:func origen=sdk conf=alta (libc2 PUTCHAR.OBJ)
+_putchar_flash = 0x8002ADFC; // type:func origen=sdk conf=alta (libc2 PUTCHAR.OBJ)
+DS_init = 0x80022BBC; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_reset_members = 0x80022C54; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_close = 0x80022D34; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_cw = 0x80022D74; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_vsync_callback = 0x80022DF0; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_sync_callback = 0x80022DFC; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_ready_callback = 0x80022E08; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_start_callback = 0x80022E14; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_system_status = 0x80022E20; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_lastmode = 0x80022E38; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ, el byte que guarda el parámetro de Setmode)
+DS_lastpos = 0x80022E48; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_lastread = 0x80022E54; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. Devuelve g_Ds.lastRead, la última orden de lectura, el byte que sigue al de la búsqueda. DS_lastread en PSY-Q 4.0 a 4.7 por el orden de las lectoras)
+DS_cw_system = 0x80022E64; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_cw_root = 0x80022EA4; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño (también en el mapa de Resident Evil 2). Orden que mandan DS_cw y DS_cw_system)
+DS_vsync_system = 0x8002307C; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Corre en cada VSync)
+DS_retry = 0x8002334C; // type:func origen=sdk conf=baja (libds DSSYS_1.OBJ, estática que repite la orden en curso, nombre supuesto)
+DS_sync_system = 0x800233D4; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Callback de sincronía de libcd que despacha a DS_sync_for_*)
+DS_sync_for_user = 0x800234E4; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Orden de DS_cw)
+DS_sync_for_system = 0x800236C8; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Orden de DS_cw_system)
+DS_sync_for_void = 0x80023950; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Interrupción sin orden en curso)
+DS_ready_system = 0x80023A3C; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Callback de datos listos de libcd)
+DS_scan_result = 0x80023AD0; // type:func origen=sdk conf=media (libds DSSYS_1.OBJ. nombre de PSY-Q 4.0 por orden y tamaño. Guarda el estado y el resultado)
+DS_stop = 0x80023B80; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_restart = 0x80023BF8; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_system_active = 0x80023C08; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+parcpy = 0x80023C18; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+rescpy = 0x80023C60; // type:func origen=sdk conf=alta (libds DSSYS_1.OBJ)
+DS_sync = 0x80023CAC; // type:func origen=sdk conf=alta (libds D1_001.OBJ, llama a CD_sync)
+DS_ready = 0x80023CDC; // type:func origen=sdk conf=alta (libds D1_002.OBJ, llama a CD_ready)
+_padIsVsync = 0x80023D0C; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padIntPad = 0x80023D74; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padInitSioMode = 0x80023F04; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padIntStep = 0x80024238; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática que ejecuta el paso siguiente de la tabla, nombre supuesto)
+_padSioRW = 0x80024328; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padSioRW2 = 0x8002454C; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padClrIntSio0 = 0x800247C8; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padWaitRXready = 0x80024858; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padSetCmd = 0x80024880; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padSendAtLoadInfo = 0x80024890; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padRecvAtLoadInfo = 0x80024914; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padGetActSize = 0x80024B84; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padLoadActInfo = 0x80024BBC; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padSendAtLoadAct = 0x80024C90; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática que pide la información de actuadores, nombre supuesto)
+_padRecvAtLoadAct = 0x80024D38; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática que recibe la información de actuadores, nombre supuesto)
+_padCmdParaMode = 0x80025130; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ, orden 0x43)
+_padCmdQueryModel = 0x80025150; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática de la orden 0x45, nombre supuesto)
+_padCmdQueryMode = 0x80025164; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática de la orden 0x4C, nombre supuesto)
+_padCmdQueryAct = 0x80025184; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática de la orden 0x46, nombre supuesto)
+_padCmdQueryComb = 0x800251A4; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática de la orden 0x47, nombre supuesto)
+_padCmd4B = 0x800251C4; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática de la orden 0x4B, nombre supuesto)
+_padSetRC2wait = 0x800251D8; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padChkRC2wait = 0x800251F8; // type:func origen=sdk conf=alta (libpad PDRESRES.OBJ)
+_padIfSelect = 0x80025298; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática del paso 0 del intercambio, nombre supuesto)
+_padIfSendCmd = 0x800252E0; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática del paso que manda la orden, nombre supuesto)
+_padIfRecvId = 0x800253B8; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática del paso que lee el identificador y la longitud, nombre supuesto)
+_padIfRecv5A = 0x80025464; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática del paso que espera el 0x5A, nombre supuesto)
+_padIfRecvData = 0x80025528; // type:func origen=sdk conf=baja (libpad PDRESRES.OBJ, estática del paso que intercambia los datos, nombre supuesto)
+getintr = 0x80026AD8; // type:func origen=sdk conf=alta (libcd BIOS.OBJ, estática)
+CD_sync = 0x8002703C; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_ready = 0x800272BC; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_cw = 0x80027584; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_vol = 0x80027990; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_flush = 0x80027A18; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_initvol = 0x80027AEC; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_init = 0x80027BDC; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_set_test_parmnum = 0x80027DBC; // type:func origen=sdk conf=alta (libcd BIOS.OBJ)
+CD_callback = 0x80027DC8; // type:func origen=sdk conf=media (libcd BIOS.OBJ, la estática callback de la interrupción)
+data_ready_callback = 0x80028AD4; // type:func origen=sdk conf=alta (libcd C_004.OBJ)
+libc_abs = 0x8001573C; // type:func origen=sdk conf=media (libc2 ABS, abs o labs que son idénticas. No se llama abs porque gcc la sustituiría por la suya)
+SpuWrite = 0x8001575C; // type:func origen=sdk conf=alta (libspu S_W.OBJ, llama a _spu_Fw)
+DsIntToPos = 0x8001ADD8; // type:func origen=sdk conf=alta (libds D3_005.OBJ)
+DsPosToInt = 0x8001AEE8; // type:func origen=sdk conf=alta (libds D3_006.OBJ)
+SpuInitHot = 0x8001AF68; // type:func origen=sdk conf=alta (libspu S_IH.OBJ, llama a _SpuInit)
+SpuInit = 0x800203F8; // type:func origen=sdk conf=alta (libspu S_I.OBJ, llama a _SpuInit)
+SsUtReverbOn = 0x8001FC58; // type:func origen=sdk conf=alta (libsnd UT_RON.OBJ, llama a SpuSetReverb)
+SsUtReverbOff = 0x800201F8; // type:func origen=sdk conf=alta (libsnd UT_ROFF.OBJ, llama a SpuSetReverb)
+ResetCallback = 0x8001CA78; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+InterruptCallback = 0x8001CAA8; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+DMACallback = 0x8001CAD8; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+VSyncCallback = 0x8001CB08; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+VSyncCallbacks = 0x8001CB3C; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+StopCallback = 0x8001CB6C; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+CheckCallback = 0x8001CB9C; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+SetIntrMask = 0x8001CBAC; // type:func origen=sdk conf=alta (libetc INTR.OBJ)
+DsDataCallback = 0x8001D0F0; // type:func origen=sdk conf=media (libds DSCB_4.OBJ, igual que CdDataCallback, va junto a las de libds)
+DsSyncCallback = 0x8001D140; // type:func origen=sdk conf=media (libds DSCB_1.OBJ, la primera de las tres iguales)
+DsReadyCallback = 0x8001D1B0; // type:func origen=sdk conf=media (libds DSCB_2.OBJ, la segunda de las tres iguales)
+SsQuit = 0x8001D160; // type:func origen=sdk conf=media (libsnd, envoltorio de SpuQuit)
+DsClose = 0x8001D180; // type:func origen=sdk conf=alta (libds D2_001.OBJ, llama a DS_close)
+atol = 0x80020CE8; // type:func origen=sdk conf=alta (libc2 ATOI_1.OBJ, llama a atoi)
+CdReadCallback = 0x8001E0EC; // type:func origen=sdk conf=media (libcd CDR_2.OBJ, cambia el tercer callback de libcd)
+DsControl = 0x8001F55C; // type:func origen=sdk conf=baja (libds D4_002.OBJ, idéntica a DsControlB)
+DsControlB = 0x8001F67C; // type:func origen=sdk conf=baja (libds D4_003.OBJ, idéntica a DsControl)
+DsMix = 0x8001F6EC; // type:func origen=sdk conf=media (libds DSSYS_3.OBJ, igual que CdMix)
+GetVideoMode = 0x80022560; // type:func origen=sdk conf=alta (libetc VMODE.OBJ)
+Tri_Subdivide = 0x80010000; // type:func origen=guess conf=media (asm a mano. Parte un triángulo con un vértice más cerca que nearZ por los puntos medios de sus dos aristas y se llama a sí misma, un jugador)
+Tri_SubdivideMulti = 0x800104D0; // type:func origen=guess conf=media (asm a mano. Casos de dos y tres vértices cerca de Tri_Subdivide, destino de su tabla de saltos. Parte las tres aristas en cuatro triángulos)
+Tri_Emit = 0x80010A7C; // type:func origen=guess conf=media (asm a mano. Escribe el triángulo como POLY_GT3 y lo enlaza en la tabla de ordenación por (3 × la mayor + la menor de sus SZ) / 64)
+Compartment_DrawPolys = 0x80010B60; // type:func origen=guess conf=media (asm a mano. Manda los triángulos de los nodos de g_VisNodes con colores animados, luz dinámica, niebla y Tri_Subdivide. La llama Compartment_Draw de LEVEL)
+CompTri_Project = 0x80011214; // type:func origen=guess conf=media (asm a mano. Recoge la proyección del triángulo en curso, carga los vértices del siguiente y descarta el que no se ve. Devuelve 0, 1 o los vértices que hay que partir por 2)
+CompTri_Shade = 0x800114B0; // type:func origen=guess conf=media (asm a mano. Luz dinámica en los vértices del triángulo, por la distancia a la luz. Con g_DynLightOn además oscurece para siempre los colores del compartimento, la quemadura)
+Comp_BoxOverlap = 0x80011AB0; // type:func origen=guess conf=media (asm a mano. Compara la caja del nodo con la de la luz dinámica, v0 = 1 si se tocan)
+Tri_SubdivideJumps = 0x80011B2C; // origen=guess conf=media (tabla de saltos de Tri_Subdivide metida en .text)
+Tri_Subdivide2P = 0x80011B48; // type:func origen=guess conf=media (asm a mano. Copia de Tri_Subdivide para dos jugadores)
+Tri_SubdivideMulti2P = 0x80012018; // type:func origen=guess conf=media (asm a mano. Copia de Tri_SubdivideMulti para dos jugadores)
+Tri_Emit2P = 0x800125C4; // type:func origen=guess conf=media (asm a mano. Copia de Tri_Emit para dos jugadores)
+Compartment_DrawPolys2P = 0x800126A8; // type:func origen=guess conf=media (asm a mano. Copia de Compartment_DrawPolys, la llama Compartment_Draw de LEVEL2P)
+CompTri_Project2P = 0x80012D5C; // type:func origen=guess conf=media (asm a mano. Copia de CompTri_Project para dos jugadores)
+CompTri_Shade2P = 0x80012FF8; // type:func origen=guess conf=media (asm a mano. Copia de CompTri_Shade para dos jugadores)
+Comp_BoxOverlap2P = 0x800135F8; // type:func origen=guess conf=media (asm a mano. Copia de Comp_BoxOverlap para dos jugadores)
+Tri_SubdivideJumps2P = 0x80013674; // origen=guess conf=media (tabla de saltos de Tri_Subdivide2P metida en .text)
+Compartment_CullTreeAsm = 0x80013698; // type:func origen=guess conf=media (asm a mano. Versión en asm de Compartment_CullTree de LEVEL2P, sin máscaras. Corre siempre, g_TspCullAsm vale 1)
+Skin_TransformBones = 0x80013AE4; // type:func origen=guess conf=media (asm a mano. Recorre los huesos de una malla, saca la matriz de cada uno (rotación de su cuaternión, posición encadenada desde el padre) y transforma sus vértices. La llama RenderObj_SkinVerts de LEVEL)
+Quat_ToMatrix = 0x80013E58; // type:func origen=guess conf=media (asm a mano. Matriz de rotación (MATRIX en a1) de un cuaternión (a0), con el GTE para casi todos los productos. Devuelve a1 y deja en el GTE los componentes del cuaternión)
+Ot_Splice = 0x80013F98; // type:func origen=guess conf=media (asm a mano. Enlaza un tramo de una tabla de ordenación en una entrada de otra, saltando las entradas de menos de 2 palabras)
+Ot_CheckLoop = 0x80014080; // type:func origen=guess conf=media (asm a mano. Comprobación de depuración de una tabla de ordenación, vacía o con un ciclo, con printf y break. Nadie la llama)
+Skin_TransformBones2P = 0x80014128; // type:func origen=guess conf=media (asm a mano. Copia de Skin_TransformBones, la llama LEVEL2P)
+Quat_ToMatrix2P = 0x8001449C; // type:func origen=guess conf=media (asm a mano. Copia de Quat_ToMatrix para dos jugadores)
+Ot_Splice2P = 0x800145DC; // type:func origen=guess conf=media (asm a mano. Copia de Ot_Splice, la llama LEVEL2P)
+Ot_CheckLoop2P = 0x800146C4; // type:func origen=guess conf=media (asm a mano. Copia de Ot_CheckLoop para dos jugadores, nadie la llama)
+g_LevelShots = 0x80039CA8; // origen=guess conf=media (disparos hechos en el nivel. Lo suma Player_Fire y la evaluación de SHELL lo usa de denominador del porcentaje de aciertos)
+g_GameOpts = 0x800385CC; // origen=guess conf=media (opciones y partida. La estructura GameOpts de shell.h, que guarda la tarjeta. LEVEL y LEVEL2P la ven con su GameOpts de level.h, más corta)
+g_GameOpts_name = 0x800385D0; // origen=guess conf=media (GameOpts +4. Nombre del jugador que se teclea en la shell)
+g_GameOpts_shots = 0x800385DC; // origen=guess conf=media (GameOpts +0x10 shots)
+g_GameOpts_medalCode = 0x80038640; // origen=guess conf=media (GameOpts +0x74 medalCode)
+g_GameOpts_musicVolume = 0x8003864C; // origen=string conf=alta (GameOpts +0x80 musicVolume)
+g_GameOpts_sfxStatus = 0x80038650; // origen=string conf=alta (GameOpts +0x84 sfxStatus)
+g_GameOpts_sfxVolume = 0x80038654; // origen=string conf=alta (GameOpts +0x88 sfxVolume)
+g_GameOpts_ambienceOnly = 0x80038658; // origen=guess conf=media (GameOpts +0x8C. Cuarta opción del menú de sonido (BACKGROUND). 0 música y ambiente (M%d_%d.VB), otro valor solo ambiente (M%d_%dA.VB))
+g_GameOpts_level = 0x80038664; // origen=string conf=alta (GameOpts +0x98 level)
+g_GameOpts_evalPicNew = 0x8003866C; // origen=guess conf=media (GameOpts +0xA0 evalPicNew)
+g_GameOpts_evalPic = 0x80038670; // origen=guess conf=media (GameOpts +0xA4 evalPic)
+g_GameOpts_curMission = 0x80038674; // origen=guess conf=media (GameOpts +0xA8 curMission)
+g_GameOpts_cheats = 0x800386A0; // origen=guess conf=media (GameOpts +0xD4 cheats)
+g_GameOpts_cheatsOn = 0x800386A4; // origen=guess conf=media (GameOpts +0xD8 cheatsOn)
+g_GameOpts_p1InvertY = 0x800386A8; // origen=string conf=alta (GameOpts +0xDC. Las opciones del jugador 1, 0x14 bytes)
+g_GameOpts_p1Vibration = 0x800386B0; // origen=string conf=alta (GameOpts +0xE4 p1Vibration)
+g_GameOpts_p2InvertY = 0x800386BC; // origen=string conf=alta (GameOpts +0xF0. Las opciones del jugador 2)
+g_GameOpts_p2Vibration = 0x800386C4; // origen=string conf=alta (GameOpts +0xF8 p2Vibration)
+g_GameOpts_curPlayer = 0x800386D0; // origen=string conf=alta (GameOpts +0x104 curPlayer)
+g_GameOpts_p1Pad1 = 0x800386E0; // origen=string conf=alta (GameOpts +0x114. Calibración de la palanca 1 del jugador 1, centro y esquinas)
+g_GameOpts_p1Pad2 = 0x800386EA; // origen=string conf=alta (GameOpts +0x11E. Calibración de la palanca 2 del jugador 1)
+g_GameOpts_p2Pad1 = 0x800386F5; // origen=string conf=alta (GameOpts +0x129. Calibración de la palanca 1 del jugador 2)
+g_GameOpts_p2Pad2 = 0x800386FF; // origen=string conf=alta (GameOpts +0x133. Calibración de la palanca 2 del jugador 2)
+g_LevelResult = 0x80038D4C; // origen=guess conf=media (resultado del nivel que UpdateLevelStats deja para la shell. Objetivos, salud y munición y bajas de las 13 armas, 0x44 bytes)
+g_LevelResult_health = 0x80038D54; // origen=guess conf=media (g_LevelResult +8. Salud del jugador al salir del nivel)
+g_LevelResult_complete = 0x80038D58; // origen=guess conf=media (g_LevelResult +0xC. Copia de g_bPrimaryObjectivesComplete)
+g_Missions = 0x80038D90; // size:0x60 origen=guess conf=media (tabla de misiones, 8 entradas MisEntry de 0xC bytes que rellena MisTbl_Init)
+g_LevelExitReason = 0x80039C58; // origen=guess conf=media (cómo acabó el nivel, lo fija Level_Exit con 0 a 3. 3 y 0 guardan progreso. La shell pone 4 en partida nueva, sin nivel jugado, y 5 cuando Progress_Update o la carga de partida ya lo apuntaron)
+g_TitleCount = 0x80039C68; // origen=guess conf=media (cuenta las creaciones del menú de título y los flancos de los botones de la shell. Siembra rand y con la paridad elige la variante del título)
+g_MultLimit = 0x80039C6C; // origen=guess conf=media (opción 1 de multijugador. Índice de las tablas de límites de Match_ReadLimits)
+g_MultWeapons = 0x80039C70; // origen=guess conf=media (opción 2 de multijugador, juego de armas (m_multopt_weapons). LEVEL2P la copia a g_MatchWeaponSet)
+g_MultStage = 0x80039C74; // origen=guess conf=media (escenario multijugador elegido en la shell. main lo traduce al nivel de LEVEL2P)
+g_MultChar1 = 0x80039C78; // origen=guess conf=media (personaje elegido por el jugador 1 en multijugador)
+g_MultChar2 = 0x80039C7C; // origen=guess conf=media (personaje elegido por el jugador 2 en multijugador)
+g_LaunchLevel = 0x80039C84; // origen=guess conf=media (nivel de la misión, en la numeración de la shell (MisEntry.level), con que se lanza LEVEL. Lo ponen Game_SetLaunch, Load_ApplyGame y Opts_NewGame y lo lee la shell al volver. En la misión de índice 7 el 2 arranca GameOpts.level 3, el nivel 4 de LEVEL (misión 9))
+g_LaunchMission = 0x80039C88; // origen=guess conf=media (misión con que se arranca LEVEL. Índice de g_Missions)
+g_UnsavedProgress = 0x80039C8C; // origen=guess conf=media (1 al entrar en la evaluación con los objetivos cumplidos, 0 al guardar. Los menús avisan antes de salir)
+g_PlayerNamed = 0x80039C90; // origen=guess conf=media (1 cuando la partida tiene nombre de jugador, tecleado o cargado. 0 en partida nueva)
+g_LevelHits = 0x80039CAC; // origen=guess conf=media (disparos acertados en el nivel, Player_CountHit)
+g_LevelHitsTaken = 0x80039CB0; // origen=guess conf=media (impactos recibidos en el nivel, Player_CountHitTaken)
+g_LevelKills = 0x80039CB8; // origen=guess conf=media (bajas en el nivel, Player_AddKills)
+g_LevelReloads = 0x80039CBC; // origen=guess conf=media (recargas hechas en el nivel, Player_Reload)
+g_LevelHitsHead = 0x80039CC0; // origen=guess conf=media (impactos en la cabeza de un enemigo que no son de una explosión, Enemy_OnDamage (los de una explosión cuentan como pieza 7))
+g_LevelHitsTorso = 0x80039CC4; // origen=guess conf=media (impactos en el tronco, piezas 3, 4, 7 y 8, y los de una explosión en la cabeza o en las piezas 1 y 2)
+g_LevelHitsArms = 0x80039CC8; // origen=guess conf=media (impactos en los brazos, piezas 5 y 6, y 1 y 2 si no son de una explosión)
+g_LevelHitsLegs = 0x80039CCC; // origen=guess conf=media (impactos en las piernas, piezas 9 a 16)
+g_LevelHitsPart3 = 0x80039CD0; // origen=guess conf=media (impactos en la pieza 3 del enemigo)
+g_LevelHitsPart4 = 0x80039CD4; // origen=guess conf=media (impactos en la pieza 4 del enemigo)
+g_LevelHitsPart5 = 0x80039CD8; // origen=guess conf=media (impactos en la pieza 5 del enemigo)
+g_LevelHitsPart6 = 0x80039CDC; // origen=guess conf=media (impactos en la pieza 6 del enemigo)
+g_LevelHitsPart1 = 0x80039CE0; // origen=guess conf=media (impactos en la pieza 1 del enemigo que no son de una explosión)
+g_LevelHitsPart2 = 0x80039CE4; // origen=guess conf=media (impactos en la pieza 2 del enemigo que no son de una explosión)
+g_LevelHitsPart7 = 0x80039CE8; // origen=guess conf=media (impactos en la pieza 7 del enemigo, y los de una explosión en la cabeza o en las piezas 1 y 2, que se cuentan como pieza 7)
+g_LevelHitsPart8 = 0x80039CEC; // origen=guess conf=media (impactos en la pieza 8 del enemigo, la entrepierna. Las cuatro frases de su grupo en m_eval_gun_eval son Breadboxer, Homewrecker, Jewel Thief y Nutcracker. La evaluación la cuenta aparte del tronco)
+g_LevelHitsPart9 = 0x80039CF0; // origen=guess conf=media (impactos en la pieza 9 del enemigo)
+g_LevelHitsPart10 = 0x80039CF4; // origen=guess conf=media (impactos en la pieza 10 del enemigo)
+g_LevelHitsPart11 = 0x80039CF8; // origen=guess conf=media (impactos en la pieza 11 del enemigo)
+g_LevelHitsPart12 = 0x80039CFC; // origen=guess conf=media (impactos en la pieza 12 del enemigo)
+g_LevelHitsPart13 = 0x80039D00; // origen=guess conf=media (impactos en la pieza 13 del enemigo)
+g_LevelHitsPart14 = 0x80039D04; // origen=guess conf=media (impactos en la pieza 14 del enemigo)
+g_LevelHitsPart15 = 0x80039D08; // origen=guess conf=media (impactos en la pieza 15 del enemigo)
+g_LevelHitsPart16 = 0x80039D0C; // origen=guess conf=media (impactos en la pieza 16 del enemigo)
+g_LevelPropsBroken = 0x80039D10; // origen=guess conf=media (objetos del escenario rotos en el nivel, Prop_OnTouch al romper cada uno. Séptimo número de la valoración tras la misión. Se suma a GameOpts.propsBroken)
+g_LaunchMode = 0x80039D1C; // origen=guess conf=media (modo que fija Game_SetLaunch. 2 es multijugador)
+g_MultExitReason = 0x80039D20; // origen=guess conf=media (g_LevelExitReason guardado al lanzar multijugador)
+g_LoadBarR = 0x80039D27; // origen=guess conf=media (rojo de la barra de carga que LEVEL pinta con ClearImage en (142, 207) mientras carga. Lo pone Shell_Exit, igual que g_LoadColorR de la shell)
+g_LoadBarG = 0x80039D28; // origen=guess conf=media (verde de la barra de carga de LEVEL)
+g_LoadBarB = 0x80039D29; // origen=guess conf=media (azul de la barra de carga de LEVEL)
+g_HeapRover = 0x80039C40; // origen=guess conf=media (bloque por el que HeapAlloc empieza a buscar)
+g_HeapFirst = 0x80039C44; // origen=guess conf=media (primer bloque del heap)
+g_HeapEnd = 0x80039C48; // origen=guess conf=media (bloque centinela del final del heap)
+g_HeapInitAddr = 0x80039D50; // origen=guess conf=media (dirección con que se llamó a InitHeap. ResetHeap la reutiliza)
+g_HeapInitSize = 0x80039D54; // origen=guess conf=media (tamaño con que se llamó a InitHeap)
+g_HeapPeak = 0x80039D58; // origen=guess conf=media (máximo de g_HeapUsed)
+g_HeapSize = 0x80039D60; // origen=guess conf=media (tamaño del heap, copia de g_HeapInitSize)
+g_HeapAddr = 0x80039D68; // origen=guess conf=media (dirección del heap, copia de g_HeapInitAddr)
+g_HeapSerial = 0x80039D70; // origen=guess conf=media (número de serie de la reserva, sube 0x10000 en cada HeapAlloc)
+g_HeapUsed = 0x80039D78; // origen=guess conf=media (unidades de 16 bytes reservadas)
+g_HeapMinFree = 0x80039D80; // origen=guess conf=media (mínimo de g_HeapFree)
+g_HeapFree = 0x80039D88; // origen=guess conf=media (unidades de 16 bytes libres del heap)
+g_RootDirRead = 0x80039D30; // origen=guess conf=media (ya se leyó el directorio raíz del CD)
+g_DirNameNext = 0x80039D34; // origen=guess conf=media (siguiente hueco de nombres de la caché de directorios)
+g_DirNameLast = 0x80039D38; // origen=guess conf=media (último hueco válido de nombres)
+g_DirLocNext = 0x80039D3C; // origen=guess conf=media (siguiente hueco de posiciones de la caché de directorios)
+g_DirValNext = 0x80039D40; // origen=guess conf=media (siguiente hueco de valores de la caché de directorios)
+g_DirCacheUsed = 0x80039D44; // origen=guess conf=media (la caché de directorios tiene entradas)
+g_RootDirLba = 0x80039D48; // origen=guess conf=media (posición del directorio raíz)
+g_RootDirSectors = 0x80039D4C; // origen=guess conf=media (tamaño en sectores del directorio raíz)
+g_SectorBuf = 0x80037D90; // origen=guess conf=media (búfer de un sector de CD, 0x800 bytes)
+g_CdReadBuf = 0x80038590; // origen=guess conf=media (búfer de destino de la lectura de CD en curso)
+g_CdReadSectors = 0x80038594; // origen=guess conf=media (número de sectores de la lectura en curso. CDCallback2 lo usa también al releer un solo sector)
+g_CdReadBusy = 0x80038598; // origen=guess conf=media (lectura de CD en curso. La apagan los callbacks)
+g_CdReadPos = 0x8003859C; // origen=guess conf=media (posición en el CD de la lectura en curso)
+g_CdReadPrevCb = 0x800385A0; // origen=guess conf=media (callback de lectura anterior, que se repone al acabar)
+g_Overlays = 0x800385A8; // origen=guess conf=media (tabla de overlays que carga main. El archivo de cada uno)
+s_ShellBin = 0x800361B0; // origen=string conf=alta (archivo del overlay 0 de g_Overlays, SHELL.BIN)
+s_LevelBin = 0x800361BC; // origen=string conf=alta (archivo del overlay 1 de g_Overlays, LEVEL.BIN)
+s_Level5_2P = 0x800361C8; // origen=string conf=alta (nombre del overlay 2 de g_Overlays)
+s_Level2pBin = 0x800361D4; // origen=string conf=alta (archivo del overlay 2 de g_Overlays, LEVEL2P.BIN)
+gpu_driver = 0x8002DED0; // origen=guess conf=media (libgpu sys.c. La tabla del controlador (GpuTable) con las funciones estáticas _addque..._sync)
+s_LibgpuSysId = 0x8001477C; // origen=string conf=alta (cadena de versión RCS de libgpu sys.c, la cita gpu_driver)
+gpu_ftbl = 0x8002DF10; // origen=guess conf=media (libgpu sys.c. Puntero a gpu_driver por el que llaman las funciones públicas)
+GPU_printf = 0x8002DF14; // origen=sdk conf=media (libgpu sys.c. Puntero a printf que usan los mensajes de depuración)
+gpu_env = 0x8002DF18; // size:0x80 origen=guess conf=media (libgpu sys.c. Estado de la GPU, 0x80 bytes. +0 versión que devuelve _reset, +1 ya iniciada, +4 y +6 ancho y alto de la VRAM)
+gpu_vram_w = 0x8002DF98; // origen=guess conf=media (libgpu sys.c. Ancho de la VRAM por versión de GPU)
+gpu_vram_h = 0x8002DFA4; // origen=guess conf=media (libgpu sys.c. Alto de la VRAM por versión de GPU)
+moveimage_packet = 0x8002DFB0; // origen=guess conf=media (libgpu sys.c. Paquete que arma MoveImage)
+ot_term_src = 0x8002DFC4; // origen=guess conf=media (libgpu sys.c. Último paquete de la tabla de orden, etiqueta 0x04FFFFFF de fin de lista y cuatro palabras a 0. ClearOTag y ClearOTagR enlazan a él ot_term)
+ot_term = 0x8002DFD8; // origen=guess conf=media (libgpu sys.c. Terminador al que ClearOTag y ClearOTagR enlazan la última entrada)
+disp_hrange = 0x8002DFEC; // origen=guess conf=media (libgpu sys.c. Inicio y fin horizontales de pantalla por modo de vídeo, para PutDispEnv)
+disp_hrange_end = 0x8002DFEE; // origen=guess conf=media (disp_hrange +2)
+disp_hstep = 0x8002E014; // origen=guess conf=media (libgpu sys.c. Puntos de reloj por píxel de cada ancho de pantalla)
+GPU_DATA = 0x8002E01C; // origen=guess conf=media (libgpu sys.c. Puntero al registro GP0, 0x1F801810)
+GPU_STATUS = 0x8002E020; // origen=guess conf=media (libgpu sys.c. Puntero al registro GP1, 0x1F801814)
+DMA2_MADR = 0x8002E024; // origen=guess conf=media (libgpu sys.c. DMA de la GPU, dirección)
+DMA2_BCR = 0x8002E028; // origen=guess conf=media (libgpu sys.c. DMA de la GPU, bloques)
+DMA2_CHCR = 0x8002E02C; // origen=guess conf=media (libgpu sys.c. DMA de la GPU, control)
+DMA6_MADR = 0x8002E030; // origen=guess conf=media (libgpu sys.c. DMA de la tabla de orden, dirección)
+DMA6_BCR = 0x8002E034; // origen=guess conf=media (libgpu sys.c. DMA de la tabla de orden, bloques)
+DMA6_CHCR = 0x8002E038; // origen=guess conf=media (libgpu sys.c. DMA de la tabla de orden, control)
+DMA_DPCR = 0x8002E03C; // origen=guess conf=media (libgpu sys.c. Puntero al registro de prioridad del DMA, 0x1F8010F0)
+gpu_qin = 0x8002E040; // origen=guess conf=media (libgpu sys.c. Índice de entrada de la cola de órdenes, módulo 64)
+gpu_qout = 0x8002E044; // origen=guess conf=media (libgpu sys.c. Índice de salida de la cola de órdenes)
+addque_imask = 0x8002E048; // origen=guess conf=media (libgpu sys.c. Máscara de interrupciones que guarda _addque2)
+exeque_imask = 0x8002E04C; // origen=guess conf=media (libgpu sys.c. Máscara de interrupciones que guarda _exeque)
+reset_imask = 0x8002E050; // origen=guess conf=media (libgpu sys.c. Máscara de interrupciones que guardan _reset y get_alarm)
+gpu_alarm_time = 0x8002E054; // origen=guess conf=media (libgpu sys.c. VSync límite de la espera, set_alarm)
+gpu_alarm_count = 0x8002E058; // origen=guess conf=media (libgpu sys.c. Vueltas de la espera, set_alarm)
+clr_packet = 0x800CA2B4; // origen=guess conf=media (libgpu sys.c. Paquete de ClearImage que arma _clr)
+clr_packet2 = 0x800CA2DC; // origen=guess conf=baja (libgpu sys.c. Segundo paquete de _clr)
+gpu_que = 0x800CA304; // size:0x1800 origen=guess conf=media (libgpu sys.c. Cola de 64 órdenes de 0x60 bytes. +0 función)
+_spu_RXX = 0x800302BC; // origen=sdk conf=media (libspu. Puntero a los registros de la SPU, 0x1F801C00)
+_spu_madr = 0x800302C0; // origen=sdk conf=media (libspu. DMA de la SPU, dirección)
+_spu_bcr = 0x800302C4; // origen=sdk conf=media (libspu. DMA de la SPU, bloques)
+_spu_chcr = 0x800302C8; // origen=sdk conf=media (libspu. DMA de la SPU, control)
+_spu_dpcr = 0x800302CC; // origen=guess conf=media (libspu. Registro de prioridad del DMA)
+_spu_delay = 0x800302D0; // origen=sdk conf=media (libspu. Registro de retardo del bus de la SPU, 0x1F801014)
+_spu_tsa = 0x800302D4; // origen=sdk conf=media (libspu. Dirección de transferencia en unidades de la SPU)
+_spu_transMode = 0x800302D8; // origen=sdk conf=media (libspu. Modo de transferencia, DMA o E/S)
+_spu_addrMode = 0x800302DC; // origen=sdk conf=alta (libspu spu.o de PSY-Q 4.7, mismo sitio entre _spu_transMode y _spu_mem_mode. Lo pone a 0 _spu_init)
+_spu_mem_mode = 0x800302E0; // origen=sdk conf=media (libspu. Modo de direcciones de memoria, 2)
+_spu_mem_mode_plus = 0x800302E4; // origen=sdk conf=media (libspu. Desplazamiento de las direcciones, 3)
+_spu_mem_mode_unit = 0x800302E8; // origen=sdk conf=media (libspu. Unidad de alineación, 8 bytes)
+_spu_mem_mode_unitM = 0x800302EC; // origen=sdk conf=media (libspu. Máscara de la unidad, 7)
+_spu_inTransfer = 0x800302F0; // origen=sdk conf=media (libspu. 1 sin transferencia en curso, 0 mientras hay una. _spu_getInTransfer devuelve si hay una)
+_spu_transferCallback = 0x800302F4; // origen=sdk conf=media (libspu. Callback del final de la transferencia por DMA)
+_spu_IRQCallback = 0x800302F8; // origen=sdk conf=media (libspu. Callback de la interrupción de la SPU)
+_spu_dummy = 0x800302FC; // origen=guess conf=media (libspu. 16 bytes que _spu_init escribe en la memoria de la SPU)
+_spu_dmaDir = 0x8003030C; // origen=guess conf=media (libspu. 1 para leer de la SPU, 0 para escribir. _spu_FiDMA)
+_spu_dmaAddr = 0x80030310; // origen=guess conf=media (libspu. Dirección de memoria principal del DMA en curso)
+_spu_dmaBlocks = 0x80030314; // origen=guess conf=media (libspu. Bloques de 64 bytes del DMA en curso)
+CD_cbsync = 0x80035044; // origen=sdk conf=media (libcd bios.c. Callback de fin de orden, CdSyncCallback)
+CD_cbready = 0x80035048; // origen=sdk conf=media (libcd bios.c. Callback de datos listos, CdReadyCallback)
+CD_debug = 0x8003504C; // origen=sdk conf=media (libcd bios.c. Nivel de depuración)
+CD_status = 0x80035050; // origen=sdk conf=media (libcd bios.c. Último byte de estado del CD)
+CD_status1 = 0x80035054; // origen=sdk conf=media (libcd bios.c. Segundo byte del resultado)
+CD_nopen = 0x80035058; // origen=sdk conf=media (libcd bios.c. Veces que se ha abierto la tapa)
+CD_pos = 0x8003505C; // origen=sdk conf=media (libcd bios.c. Última posición enviada)
+CD_mode = 0x80035060; // origen=sdk conf=media (libcd bios.c. Último modo de CdlSetmode)
+CD_com = 0x80035061; // origen=sdk conf=media (libcd bios.c. Última orden enviada)
+CD_comstr = 0x80035068; // origen=guess conf=media (libcd bios.c. Nombres de las órdenes, para los mensajes)
+CD_intstr = 0x800350E8; // origen=guess conf=media (libcd bios.c. Nombres de los tipos de interrupción)
+s_CdNames = 0x8001503C; // size:0x13C origen=string conf=alta (libcd bios.c. Las cadenas de CD_comstr y CD_intstr, seguidas)
+CD_comResultTwice = 0x80035108; // origen=guess conf=baja (libcd bios.c. Por orden, si da un segundo resultado. Lo mira getintr)
+CD_comParams = 0x80035188; // origen=guess conf=baja (libcd bios.c. Por orden, si da datos listos (+0) y cuántos parámetros lleva (+0x100). Lo usa CD_cw)
+CD_comNoAck = 0x80035208; // origen=guess conf=baja (libcd bios.c. Por orden, lo mira getintr con la interrupción 3)
+CD_test_parmnum = 0x800352EC; // origen=guess conf=media (libcd bios.c. Lo fija CD_set_test_parmnum)
+CD_reg0 = 0x80035308; // origen=guess conf=media (libcd bios.c. Registro del CD 0x1F801800, índice y estado)
+CD_reg1 = 0x80035314; // origen=guess conf=media (libcd bios.c. Registro del CD 0x1F801801)
+CD_reg2 = 0x80035318; // origen=guess conf=media (libcd bios.c. Registro del CD 0x1F801802)
+CD_reg3 = 0x8003530C; // origen=guess conf=media (libcd bios.c. Registro del CD 0x1F801803)
+CD_comdelay = 0x80035310; // origen=guess conf=media (libcd bios.c. Registro de retardo del bus del CD, 0x1F801020)
+CD_spu = 0x8003531C; // origen=guess conf=media (libcd bios.c. Registros de la SPU, para el volumen del CD)
+CD_intr = 0x80035320; // origen=guess conf=media (libcd bios.c. Última interrupción de cada clase, fin de orden en +0, datos listos en +1 y fin de disco en +2. La pone getintr al atenderla y la reinician CD_cw, CD_sync, CD_ready y CD_flush)
+CD_result_sync = 0x800D0D24; // origen=guess conf=media (libcd bios.c. Resultado de la interrupción de fin de orden o de acuse (2, 3 y 5), el que copian CD_sync y CD_cw y recibe CD_cbsync)
+CD_result_ready = 0x800D0D2C; // origen=guess conf=media (libcd bios.c. Resultado de la interrupción de datos listos (1, y 4 y 5 también), el que copia CD_ready y recibe CD_cbready)
+CD_result_end = 0x800D0D34; // origen=guess conf=media (libcd bios.c. Resultado de la interrupción 4, fin de disco o DataEnd (CD_intr.end), el que CD_ready devuelve antes que el de datos listos)
+CD_alarm = 0x800D0D3C; // size:0xC origen=guess conf=media (libcd bios.c. Plazo de la espera en curso, VSync límite, vueltas y nombre de quien espera)
+DS_vsync_func = 0x800D0A70; // origen=guess conf=media (libds. Callback de cada VSync, DS_vsync_callback)
+DS_sync_func = 0x800D0A74; // origen=guess conf=media (libds. Callback de fin de orden, DS_sync_callback)
+DS_ready_func = 0x800D0A78; // origen=guess conf=media (libds. Callback de datos listos, DS_ready_callback)
+DS_start_func = 0x800D0A7C; // origen=guess conf=media (libds. Callback de inicio, DS_start_callback)
+_padIrqRegs = 0x800347A8; // origen=guess conf=media (libpad. Puntero a los registros de interrupción, 0x1F801070)
+_padSioRegs = 0x800347AC; // origen=guess conf=media (libpad. Puntero a los registros del SIO, 0x1F801040)
+rcnt_irq = 0x8002E128; // origen=guess conf=media (libapi. Puntero a los registros de interrupción, 0x1F801070)
+rcnt_regs = 0x8002E12C; // origen=guess conf=media (libapi. Puntero a los contadores raíz, 0x1F801100)
+g_CrtHeapAddr = 0x8002F27C; // origen=guess conf=media (dirección del heap que deja el crt0. main la pasa a InitHeap)
+g_CrtHeapSize = 0x8002F280; // origen=guess conf=media (tamaño del heap que deja el crt0)
+g_PadBufs = 0x80038DF0; // origen=guess conf=media (búferes de los dos mandos, 0x24 bytes cada uno, para PadInitDirect)
+g_DirNames = 0x80038E38; // origen=guess conf=media (caché de directorios del CD, los nombres. 0x800 bytes)
+g_DirLocs = 0x80039638; // origen=guess conf=media (caché de directorios, la posición y el tamaño de cada entrada)
+g_DirVals = 0x80039A38; // origen=guess conf=media (caché de directorios, la suma de los nombres de los directorios que contienen cada entrada)
+g_Ds = 0x800345D4; // size:0x54 origen=guess conf=media (libds. Estado del sistema, DsState)
+DS_com_secs = 0x80034628; // origen=guess conf=media (libds. Plazo de cada orden en segundos , 0 medio segundo, por número de orden)
+DS_com_reslen = 0x800346A8; // origen=guess conf=media (libds. Longitud del resultado de cada orden, por número de orden. El byte de estado es el último)
+_padFuncNextPort = 0x80034734; // origen=sdk conf=media (libpad. Acaba el puerto en curso con su error y pasa al siguiente)
+_padFuncIntGun = 0x8003475C; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Función que _padIsVsync llama en cada VBlank si la hay, la de la pistola)
+_padInfoDir = 0x80034768; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Puntero a los contextos de los dos puertos, SioCtx de 0xF0 bytes, que _padInitDirPort apunta a 0x800D0AA4)
+_padSioChan = 0x80034774; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Puerto con el que se está intercambiando)
+_padSioState = 0x80034778; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Paso del intercambio en curso, índice de _padStepTbl)
+_padStepTbl = 0x800347BC; // origen=guess conf=media (libpad. Funciones de cada paso del intercambio , _padIfSelect, _padIfSendCmd, _padIfRecvId, _padIfRecv5A, _padIfRecvData)
+_padChanStart = 0x80034784; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Primer puerto que se recorre en la interrupción)
+_padChanStop = 0x80034788; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Último puerto que se recorre en la interrupción)
+_padVsyncParam = 0x80034794; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Nodo de la cola de interrupciones con _padIntPad y _padIsVsync (la que decide si se llama), prioridad 2. PadStartCom lo encola con SysEnqIntRP y PadStopCom lo quita)
+_padCalledIntPad = 0x800347A4; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. 1 hubo interrupción del puerto serie de los mandos)
+g_ShowLegal = 0x80039C5C; // origen=guess conf=media (1 al arrancar. Shell_Init carga entonces la imagen legal mlegal.rsc y lo pone a 0)
+_padIntExec = 0x8003476C; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. PadInitDirect y PadStartCom lo ponen a 0 mientras preparan los puertos y a 1 al acabar. Con él la interrupción lee los mandos)
+_padActDst = 0x800D0A8C; // origen=guess conf=baja (libpad. Por dónde va la copia de la información de actuadores que se está recibiendo)
+_padRC2start = 0x800D0A90; // origen=guess conf=media (libpad. Cuenta del contador raíz 2 al armar la espera en _padSetRC2wait)
+_padRC2wait = 0x800D0A94; // origen=guess conf=media (libpad. Duración de la espera en cuentas del contador raíz 2)
+_padRC2mode = 0x800D0A98; // origen=guess conf=baja (libpad. Modo del contador raíz 2 guardado con la cuenta inicial)
+_padRestPeriod = 0x800D0A9C; // size:0x8 origen=sdk conf=media (libpad, PSY-Q 4.7 pdresres.o, .bss del mismo tamaño, 4 estáticas y este par de 8 bytes. Por puerto, interrupciones sin leer el puerto hasta 150. PadStartCom borra los dos)
+g_CrtSavedRa = 0x800CA2A0; // origen=guess conf=media (primer dato del .bss. El crt0 borra el .bss desde aquí hasta g_BssEnd y guarda $ra mientras llama a InitHeap)
+g_BssEnd = 0x800D17E8; // origen=guess conf=media (fin del .bss. El heap empieza aquí)
+g_CtorsDone = 0x8002F278; // origen=guess conf=media (__main ya ha llamado a los constructores globales de la tabla g_Ctors)
+_ramsize = 0x80039C38; // origen=sdk conf=media (tamaño de la RAM que usa el crt0. La pila empieza 8 bytes por debajo)
+_stacksize = 0x80039C3C; // origen=sdk conf=media (tamaño de la pila. El heap va de g_BssEnd a la pila)
+fnt_stream = 0x8002F3CC; // origen=guess conf=media (libgpu font.c. Los flujos de texto de depuración de FntPrint. En este binario no hay FntOpen ni FntFlush y nadie llama a FntPrint, así que siguen vacíos)
+fnt_nstreams = 0x8002F54C; // origen=guess conf=media (libgpu font.c. Flujos abiertos, siempre 0 aquí porque no hay FntOpen. Un id de FntPrint fuera de rango es la cadena de formato)
+fnt_default_id = 0x8002F550; // origen=guess conf=media (libgpu font.c. Flujo que usa FntPrint cuando no se le da id)
+fnt_hexdigits = 0x8002FF58; // origen=guess conf=media (libgpu font.c. Dígitos de %x de FntPrint)
+s_HexDigits = 0x80014BDC; // origen=string conf=alta (libgpu font.c. Los 16 dígitos hexadecimales a los que apunta fnt_hexdigits)
+putchar_buf = 0x800D1798; // origen=guess conf=media (libc2 putchar.c. Búfer de la salida estándar, 32 bytes. Se manda con write al llenarse y al final de cada puts o printf, con _putchar_flash)
+putchar_len = 0x800358F0; // origen=guess conf=media (libc2 putchar.c. Bytes en putchar_buf)
+putchar_col = 0x800358EC; // origen=guess conf=media (libc2 putchar.c. Columna de la línea actual. El tabulador rellena con espacios hasta la siguiente múltiplo de 8)
+g_LevelMelee = 0x80039CB4; // origen=guess conf=media (golpes del jugador en el nivel, Player_CountMelee. No los lee nadie)
+ctype_chars = 0x8002F29D; // origen=sdk conf=media (libc, _ctype_ + 1. Clase de cada carácter (mayúscula, minúscula, cifra, signo), con que la indexan isalpha y compañía)
+g_GameOpts_videoCamera = 0x8003867C; // origen=string conf=media (GameOpts +0xB0 videoCamera, opción m_video_camera)
+g_GameOpts_videoShake = 0x80038680; // origen=string conf=media (GameOpts +0xB4 videoShake, opción m_video_shake)
+g_GameOpts_videoFlash = 0x80038684; // origen=string conf=media (GameOpts +0xB8 videoFlash, opción m_video_flash)
+g_ScreenColorR = 0x80039D24; // origen=guess conf=media (rojo del trozo de barra de carga que Level_ShowEndScreen pinta sobre la imagen de fin de nivel según la imagen. Shell_Init lo copia a g_StillColorR para seguir la barra)
+g_ScreenColorG = 0x80039D25; // origen=guess conf=media (verde del trozo de barra de carga sobre la imagen de fin de nivel)
+g_ScreenColorB = 0x80039D26; // origen=guess conf=media (azul del trozo de barra de carga sobre la imagen de fin de nivel)
+StCdIntrFlag = 0x800CBCD0; // origen=sdk conf=alta (libcd. Interrupción del CD pendiente durante la decodificación de 24 bits)
+libc_labs = 0x8001DB60; // type:func origen=sdk conf=alta (labs, se llama así porque gcc la sustituiría por la suya)
+__eqsf2 = 0x8001D7B0; // type:func origen=sdk conf=alta (libgcc)
+_padFixResult = 0x8003478C; // origen=sdk conf=alta (libpad. Intercambios ya hechos del puerto, sin dar por recibidos)
+_padFuncChkEng = 0x80034750; // origen=sdk conf=alta (libpad. Comprueba si el motor de transferencia está ocupado)
+_padFuncRecvAuto = 0x80034754; // origen=sdk conf=alta (libpad. Recepción automática de un intercambio)
+_padFuncClrCmdNo = 0x80034758; // origen=sdk conf=alta (libpad. Borra el número de orden)
+
+// Cadenas de las bibliotecas (main_lib, research BA)
+g_Ctors = 0x8001476C; // origen=guess conf=media (tabla de constructores globales de __main, vacía, en la misma dirección que la primera cadena de main_lib)
+s_ResetGraphEnv = 0x800147B4; // origen=string conf=alta (cadena de biblioteca)
+s_ResetGraph = 0x800147D4; // origen=string conf=alta (cadena de biblioteca)
+s_SetGraphDebug = 0x800147E8; // origen=string conf=alta (cadena de biblioteca)
+s_DrawSyncCallback = 0x80014828; // origen=string conf=alta (cadena de biblioteca)
+s_SetDispMask = 0x80014844; // origen=string conf=alta (cadena de biblioteca)
+s_DrawSync = 0x80014858; // origen=string conf=alta (cadena de biblioteca)
+s_BadRect = 0x8001486C; // origen=string conf=alta (cadena de biblioteca)
+s_RectCoords = 0x80014878; // origen=string conf=alta (cadena de biblioteca)
+s_RectName = 0x8001488C; // origen=string conf=alta (cadena de biblioteca)
+s_ClearImage = 0x80014890; // origen=string conf=alta (cadena de biblioteca)
+s_LoadImage = 0x800148A8; // origen=string conf=alta (cadena de biblioteca)
+s_MoveImage = 0x800148C0; // origen=string conf=alta (cadena de biblioteca)
+s_ClearOTag = 0x800148CC; // origen=string conf=alta (cadena de biblioteca)
+s_ClearOTagR = 0x800148E4; // origen=string conf=alta (cadena de biblioteca)
+s_DrawOTag = 0x800148FC; // origen=string conf=alta (cadena de biblioteca)
+s_PutDrawEnv = 0x80014910; // origen=string conf=alta (cadena de biblioteca)
+s_PutDispEnv = 0x80014944; // origen=string conf=alta (cadena de biblioteca)
+s_GpuTimeout = 0x8001495C; // origen=string conf=alta (cadena de biblioteca)
+s_SpuTimeout = 0x80014D1C; // origen=string conf=alta (cadena de biblioteca)
+s_SpuWaitReset = 0x80014D2C; // origen=string conf=alta (cadena de biblioteca)
+s_SpuWaitWrdy = 0x80014D3C; // origen=string conf=alta (cadena de biblioteca)
+s_SpuWaitDmaf = 0x80014D50; // origen=string conf=alta (cadena de biblioteca)
+s_CdTimeout = 0x80015178; // origen=string conf=alta (cadena de biblioteca)
+s_CdTimeoutState = 0x80015188; // origen=string conf=alta (cadena de biblioteca)
+s_CdDiskError = 0x800151A4; // origen=string conf=alta (cadena de biblioteca)
+s_CdErrorCode = 0x800151B0; // origen=string conf=alta (cadena de biblioteca)
+s_CdUnknownIntr = 0x800151CC; // origen=string conf=alta (cadena de biblioteca)
+s_CdIntrNum = 0x800151E0; // origen=string conf=alta (cadena de biblioteca)
+s_CdSync = 0x80015200; // origen=string conf=alta (cadena de biblioteca)
+s_CdReady = 0x80015208; // origen=string conf=alta (cadena de biblioteca)
+s_CdComName = 0x80015214; // origen=string conf=alta (cadena de biblioteca)
+s_CdNoParam = 0x8001521C; // origen=string conf=alta (cadena de biblioteca)
+s_CdCw = 0x8001522C; // origen=string conf=alta (cadena de biblioteca)
+s_LibcdBiosId = 0x80015234; // origen=string conf=alta (cadena de versión RCS de libcd bios.c, la cita CD_work_ptrs)
+__new_handler = 0x80035D1C; // origen=guess conf=media (libgcc new.cc. Manejador de new sin memoria, el primer dato de $gp. __builtin_new lo llama mientras malloc devuelva NULL. Apunta a 0x80022530, la función que llama a _exit(-1) y que el INCLUDE_ASM del SDK de ChangeClearRCnt lleva pegada, por eso sale como número)
+s_CdInit = 0x8001526C; // origen=string conf=alta (cadena de biblioteca)
+s_CdInitAddr = 0x80015278; // origen=string conf=alta (cadena de biblioteca)
+DS_recoverNext = 0x80034728; // origen=guess conf=baja (libds. Al recuperar de un error, 1 si lo siguiente es volver a poner el modo)
+_padFuncClrInfo = 0x80034738; // origen=sdk conf=media (libpad. Borra la información del mando)
+_padFuncGetTxd = 0x8003473C; // origen=sdk conf=media (libpad. Byte que hay que mandar en este paso)
+_padFuncCurrLimit = 0x80034740; // origen=sdk conf=media (libpad. Limita la corriente que piden los motores)
+_padFuncSendAuto = 0x8003474C; // origen=sdk conf=media (libpad. Prepara la orden automática. Devuelve distinto de 0 si la hay)
+_padFuncSetGunPort = 0x80034760; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Una de las dos que se llaman antes de mandar la orden del primer puerto con _padGunExec. Nadie la pone)
+_padFuncGetGunPos = 0x80034764; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. La otra de las dos. Nadie la pone)
+_padGunExec = 0x80034770; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Llama a _padFuncSetGunPort y _padFuncGetGunPos antes de mandar la orden del primer puerto. Nadie lo pone)
+_padTotalCurr = 0x8003477C; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Corriente que piden los motores en este intercambio)
+_padModeMtap = 0x80034780; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Busca multitap. PadInitDirect lo pone a 0)
+_padRestBytes = 0x800347B0; // origen=guess conf=media (libpad. Bytes que faltan de la respuesta)
+_padSendAutoRes = 0x800347B4; // origen=guess conf=media (libpad. Lo que devolvió _padFuncSendAuto)
+_padMtapReply = 0x800347B8; // origen=guess conf=media (libpad. La respuesta es la de un multitap)
+DS_active = 0x80035064; // origen=sdk conf=alta (libcd bios_1.o de PSY-Q 4.7, mismo sitio entre CD_com y CD_comstr. libds en uso. Lo mira StUnSetRing)
+StFunc1 = 0x800CBCC4; // origen=sdk conf=media (libcd. Callback de datos listos de StSetStream)
+StRingAddr = 0x800CBCFC; // origen=sdk conf=media (libcd. Anillo de StSetRing, 32 bytes de cabecera por sector)
+StRingIdx1 = 0x800CBD00; // origen=sdk conf=media (libcd. Sector que se está leyendo)
+StRingIdx2 = 0x800CBD04; // origen=sdk conf=media (libcd. Primer sector del fotograma en curso)
+StLastLoc = 0x800D1678; // origen=guess conf=baja (libcd. Posición en el disco del último fotograma listo)
+StLastFrame = 0x800D167C; // origen=guess conf=baja (libcd. Número del último fotograma listo)
+_spu_memList = 0x800358E4; // origen=sdk conf=alta (libspu. Tabla de bloques de SpuMalloc)
+_spu_RQ = 0x800D0134; // origen=sdk conf=alta (libspu. Cola de registros por escribir)
+rcnt_irq_mask = 0x8002E130; // origen=guess conf=media (libapi. Bit de interrupción de cada contador raíz)
+CD_work_ptrs = 0x80035324; // origen=guess conf=baja (libcd. Punteros a sus variables. CD_init escribe su dirección)
+_SsNoTick = 0x8002FF60; // origen=guess conf=media (libsnd. 1 si el tic lo llama el juego)
+_SsTickFunc = 0x8002FF64; // origen=guess conf=media (libsnd. Función del tic del secuenciador)
+_SsPrevVSync = 0x8002FF68; // origen=guess conf=media (libsnd. Callback de VSync que había antes)
+_SsTickFlags = 0x8002FF6C; // origen=guess conf=media (libsnd. Tres bytes, por VSyncCallback, uno de cada dos y número de interrupción)
+_SsTickHalf = 0x8002FF70; // origen=guess conf=media (libsnd. Alterna en _SsSeqCalledTbyT_1per2)
+s_MainCdPathEmpty = 0x80035D20; // origen=string conf=alta
+s_CdDevice = 0x80035D24; // origen=string conf=alta
+s_CdSeparator = 0x80035D2C; // origen=string conf=alta
+s_FileNameTooLong = 0x80035D30; // origen=string conf=alta
+s_RetryingToLoad = 0x80035D70; // origen=string conf=alta
+s_ErrorNum = 0x80035D98; // origen=string conf=alta
+s_FailedLoading = 0x80035DA4; // origen=string conf=alta
+s_DsReadFailed317 = 0x80035DCC; // origen=string conf=alta
+s_DsReadFailed334 = 0x80035E00; // origen=string conf=alta
+s_DsReadFailed352 = 0x80035E34; // origen=string conf=alta
+s_DsReadFailed382 = 0x80035E68; // origen=string conf=alta
+s_DsReadFailed397 = 0x80035E9C; // origen=string conf=alta
+s_DsReadFailed419 = 0x80035ED0; // origen=string conf=alta
+s_DsReadFailed549 = 0x80035F04; // origen=string conf=alta
+s_RetryingFile = 0x80035F44; // origen=string conf=alta
+s_DsReadFailed567 = 0x80035F64; // origen=string conf=alta
+s_HeapInitCalled = 0x80036078; // origen=string conf=alta
+s_HeapInitReturning = 0x800360E0; // origen=string conf=alta
+s_FreeInvalidBlock = 0x80036100; // origen=string conf=alta
+s_FreeOverrun = 0x80036140; // origen=string conf=alta
+s_FreeAlreadyFree = 0x80036174; // origen=string conf=alta
+s_StringFmt = 0x80039C50; // origen=string conf=alta
+s_NumFmt = 0x80039D14; // origen=string conf=alta
+StRingBusy = 0x800CBCF4; // origen=guess conf=baja (libcd. Hay un fotograma a medias)
+s_MainCdVersion = 0x80035D6C; // origen=string conf=alta
+_spu_keystat = 0x80030358; // origen=sdk conf=alta (libspu. Máscara de las voces con la tecla pulsada, SpuSetKey la pone y SpuGetAllKeysStatus la lee)
+rsqrt_table = 0x8002DD3C; // origen=guess conf=media (libgte. Tabla de 1/raíz en 4.12 que VectorNormal indexa con los bits altos del cuadrado de la longitud)
+_padFuncPort2Info = 0x80034748; // origen=sdk conf=alta (libpad, PSY-Q 4.7 pdresres.o, mismo .data byte a byte salvo la versión. Devuelve el contexto, SioCtx, de un puerto, 0x00 o 0x10. Lo llaman las Pad* de la API)
+_dirClrInfo = 0x80025B5C; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncClrInfo)
+_dirNextPort = 0x80025BC4; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncNextPort)
+_dirClrCmdNo = 0x80025CB8; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncClrCmdNo)
+_dirGetTxd = 0x80025CC8; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncGetTxd)
+_dirCurrLimit = 0x80025D84; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncCurrLimit)
+_dirGetCtx = 0x80026000; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncPort2Info. Contexto del puerto 0x00 o 0x10)
+_dirSendAuto = 0x80026020; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncSendAuto)
+_dirRecvAuto = 0x80026130; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncRecvAuto)
+_dirChkEng = 0x8002647C; // type:func origen=guess conf=media (libpad pddirres. La que _padInitDirPort pone en _padFuncChkEng)
+Comp_BoxOverlapResult = 0x80011B24; // origen=guess conf=media (palabra en .text donde Compartment_DrawPolys guarda lo que devuelve Comp_BoxOverlap)
+Comp_BoxOverlapResult2P = 0x8001366C; // origen=guess conf=media (copia de LEVEL2P de Comp_BoxOverlapResult)

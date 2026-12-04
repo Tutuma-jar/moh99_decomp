@@ -1,0 +1,1733 @@
+{
+  "executables": {
+    "slus_009.74": {
+      "target": "disc/extracted/SLUS_009.74",
+      "splat": "config/slus_009.74.yaml",
+      "fingerprint": "config/fingerprints/slus_009.74.json",
+      "defaults": {
+        "compiler": "gcc-2.7.2-psx-lib",
+        "assembler": "gnu-as",
+        "cflags": [
+          "-O2",
+          "-G0",
+          "-mhard-float"
+        ]
+      }
+    },
+    "shell": {
+      "target": "disc/extracted/SHELL.BIN",
+      "splat": "config/shell.yaml",
+      "fingerprint": "config/fingerprints/shell.json",
+      "defaults": {
+        "compiler": "gcc-2.8.1-psx",
+        "assembler": "gnu-as",
+        "cflags": [
+          "-O2",
+          "-G0"
+        ]
+      }
+    },
+    "level": {
+      "target": "disc/extracted/LEVEL.BIN",
+      "splat": "config/level.yaml",
+      "fingerprint": "config/fingerprints/level.json",
+      "defaults": {
+        "compiler": "gcc-2.8.1-psx",
+        "assembler": "gnu-as",
+        "cflags": [
+          "-O2",
+          "-G0"
+        ]
+      }
+    },
+    "level2p": {
+      "target": "disc/extracted/LEVEL2P.BIN",
+      "splat": "config/level2p.yaml",
+      "fingerprint": "config/fingerprints/level2p.json",
+      "defaults": {
+        "compiler": "gcc-2.8.1-psx",
+        "assembler": "gnu-as",
+        "cflags": [
+          "-O2",
+          "-G0"
+        ]
+      }
+    }
+  },
+  "units": [
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80010000.c",
+      "category": "game",
+      "range": [
+        "0x80010000",
+        "0x8001476C"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_8001535C.c",
+      "category": "sdk",
+      "range": [
+        "0x8001535C",
+        "0x80015A9C"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80015A9C.c",
+      "category": "game",
+      "range": [
+        "0x80015A9C",
+        "0x80015B28"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80015B28.c",
+      "category": "sdk",
+      "range": [
+        "0x80015B28",
+        "0x800169FC"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_800169FC.c",
+      "category": "game",
+      "range": [
+        "0x800169FC",
+        "0x80016B30"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80016B30.c",
+      "category": "sdk",
+      "range": [
+        "0x80016B30",
+        "0x80016B60"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80016B60.c",
+      "category": "game",
+      "range": [
+        "0x80016B60",
+        "0x80019220"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80019220.c",
+      "category": "sdk",
+      "range": [
+        "0x80019220",
+        "0x8001AA90"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_8001AA90.c",
+      "category": "game",
+      "range": [
+        "0x8001AA90",
+        "0x8001ABC8"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_8001ABC8.c",
+      "category": "sdk",
+      "range": [
+        "0x8001ABC8",
+        "0x8001DFD4"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_8001DFD4.c",
+      "category": "game",
+      "range": [
+        "0x8001DFD4",
+        "0x8001E0EC"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_8001E0EC.c",
+      "category": "sdk",
+      "range": [
+        "0x8001E0EC",
+        "0x8001F79C"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_8001F79C.c",
+      "category": "game",
+      "range": [
+        "0x8001F79C",
+        "0x8001FB68"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_8001FB68.c",
+      "category": "sdk",
+      "range": [
+        "0x8001FB68",
+        "0x8001FF08"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_8001FF08.c",
+      "category": "game",
+      "range": [
+        "0x8001FF08",
+        "0x800201F8"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_800201F8.c",
+      "category": "sdk",
+      "range": [
+        "0x800201F8",
+        "0x80020F48"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80020F48.c",
+      "category": "game",
+      "range": [
+        "0x80020F48",
+        "0x80021940"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80021940.c",
+      "category": "sdk",
+      "range": [
+        "0x80021940",
+        "0x80022BBC"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80022BBC.c",
+      "category": "game",
+      "range": [
+        "0x80022BBC",
+        "0x80025A6C"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80025A6C.c",
+      "category": "sdk",
+      "range": [
+        "0x80025A6C",
+        "0x80026AD8"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80026AD8.c",
+      "category": "game",
+      "range": [
+        "0x80026AD8",
+        "0x80027EA4"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80027EA4.c",
+      "category": "sdk",
+      "range": [
+        "0x80027EA4",
+        "0x80028AD4"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_80028AD4.c",
+      "category": "game",
+      "range": [
+        "0x80028AD4",
+        "0x80028B60"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_80028B60.c",
+      "category": "sdk",
+      "range": [
+        "0x80028B60",
+        "0x8002A8F0"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_8002A8F0.c",
+      "category": "game",
+      "range": [
+        "0x8002A8F0",
+        "0x8002A980"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_8002A980.c",
+      "category": "sdk",
+      "range": [
+        "0x8002A980",
+        "0x8002AD00"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/game_8002AD00.c",
+      "category": "game",
+      "range": [
+        "0x8002AD00",
+        "0x8002AE38"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/sdk/sdk_8002AE38.c",
+      "category": "sdk",
+      "range": [
+        "0x8002AE38",
+        "0x8002D4F8"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/actor_track.c",
+      "category": "game",
+      "range": [
+        "0x8003BE58",
+        "0x8003CFD8"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/file.c",
+      "category": "game",
+      "range": [
+        "0x8003CFD8",
+        "0x8003D3A0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/texture.c",
+      "category": "game",
+      "range": [
+        "0x8003D3A0",
+        "0x8003D9D8"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/audio_menu.c",
+      "category": "game",
+      "range": [
+        "0x8003D9D8",
+        "0x8003ECE0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/brief_menu.c",
+      "category": "game",
+      "range": [
+        "0x8003ECE0",
+        "0x8003FD60"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/calib_menu.c",
+      "category": "game",
+      "range": [
+        "0x8003FD60",
+        "0x80041790"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/movie_menu.c",
+      "category": "game",
+      "range": [
+        "0x80041790",
+        "0x80042C58"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/config_menu.c",
+      "category": "game",
+      "range": [
+        "0x80042C58",
+        "0x80043518"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/ctrl_menu.c",
+      "category": "game",
+      "range": [
+        "0x80043518",
+        "0x800451F0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/memory.c",
+      "category": "game",
+      "range": [
+        "0x800451F0",
+        "0x80045390"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/card.c",
+      "category": "game",
+      "range": [
+        "0x80045390",
+        "0x80046690"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/enigma_menu.c",
+      "category": "game",
+      "range": [
+        "0x80046690",
+        "0x80048E98"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/menu.c",
+      "category": "game",
+      "range": [
+        "0x80048E98",
+        "0x8004C710"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/menu_draw.c",
+      "category": "game",
+      "range": [
+        "0x8004C710",
+        "0x8004DC40"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/screen.c",
+      "category": "game",
+      "range": [
+        "0x8004DC40",
+        "0x8004E3E0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/gallery_menu.c",
+      "category": "game",
+      "range": [
+        "0x8004E3E0",
+        "0x8004FB30"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/mission_menu.c",
+      "category": "game",
+      "range": [
+        "0x8004FB30",
+        "0x80051EC0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/model.c",
+      "category": "game",
+      "range": [
+        "0x80051EC0",
+        "0x80056230"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/option_menu.c",
+      "category": "game",
+      "range": [
+        "0x80056230",
+        "0x80056C58"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/movie.c",
+      "category": "game",
+      "range": [
+        "0x80056C58",
+        "0x80057B50"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/play_menu.c",
+      "category": "game",
+      "range": [
+        "0x80057B50",
+        "0x80058928"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/title_menu.c",
+      "category": "game",
+      "range": [
+        "0x80058928",
+        "0x8005A720"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/uniform_menu.c",
+      "category": "game",
+      "range": [
+        "0x8005A720",
+        "0x8005C120"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/war_menu.c",
+      "category": "game",
+      "range": [
+        "0x8005C120",
+        "0x8005D590"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/pad.c",
+      "category": "game",
+      "range": [
+        "0x8005D590",
+        "0x8005F580"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/resource.c",
+      "category": "game",
+      "range": [
+        "0x8005F580",
+        "0x8005F7A0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/gfx.c",
+      "category": "game",
+      "range": [
+        "0x8005F7A0",
+        "0x8005FC28"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/shell_main.c",
+      "category": "game",
+      "range": [
+        "0x8005FC28",
+        "0x800622D8"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/progress.c",
+      "category": "game",
+      "range": [
+        "0x800622D8",
+        "0x80062F50"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/sound.c",
+      "category": "game",
+      "range": [
+        "0x80062F50",
+        "0x80063940"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/view.c",
+      "category": "game",
+      "range": [
+        "0x80063940",
+        "0x80063E30"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/save_menu.c",
+      "category": "game",
+      "range": [
+        "0x80063E30",
+        "0x80066830"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/video_menu.c",
+      "category": "game",
+      "range": [
+        "0x80066830",
+        "0x80067820"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/secret_menu.c",
+      "category": "game",
+      "range": [
+        "0x80067820",
+        "0x800687A0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/mult_opt_menu.c",
+      "category": "game",
+      "range": [
+        "0x800687A0",
+        "0x80069C68"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/medals_menu.c",
+      "category": "game",
+      "range": [
+        "0x80069C68",
+        "0x8006A888"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/post_mis_menu.c",
+      "category": "game",
+      "range": [
+        "0x8006A888",
+        "0x8006C600"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/slide_menu.c",
+      "category": "game",
+      "range": [
+        "0x8006C600",
+        "0x8006CDF8"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/dwi_emp_menu.c",
+      "category": "game",
+      "range": [
+        "0x8006CDF8",
+        "0x8006D760"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/load_menu.c",
+      "category": "game",
+      "range": [
+        "0x8006D760",
+        "0x8006FA48"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/dev_menu.c",
+      "category": "game",
+      "range": [
+        "0x8006FA48",
+        "0x80070960"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/eval_menu.c",
+      "category": "game",
+      "range": [
+        "0x80070960",
+        "0x80072038"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/commend_menu.c",
+      "category": "game",
+      "range": [
+        "0x80072038",
+        "0x80072D38"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/pm_eval_menu.c",
+      "category": "game",
+      "range": [
+        "0x80072D38",
+        "0x80074D20"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/pname_menu.c",
+      "category": "game",
+      "range": [
+        "0x80074D20",
+        "0x800767E0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/sdk/sdk_800767E0.c",
+      "category": "sdk",
+      "range": [
+        "0x800767E0",
+        "0x800768D0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/game_800768D0.c",
+      "category": "game",
+      "range": [
+        "0x800768D0",
+        "0x80078018"
+      ],
+      "compiler": "gcc-2.7.2-psx-lib",
+      "cflags": [
+        "-O2",
+        "-G0",
+        "-mhard-float"
+      ],
+      "variant_reason": "Biblioteca de PSY-Q compilada con gcc 2.7.2-psx-lib, como el SLUS: epílogo addiu sp antes de jr y nop en el hueco (100 % con ese compilador y 63-85 % con 2.8.1)."
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/sdk/sdk_80078018.c",
+      "category": "sdk",
+      "range": [
+        "0x80078018",
+        "0x800786F8"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/game_800786F8.c",
+      "category": "game",
+      "range": [
+        "0x800786F8",
+        "0x80078BC0"
+      ],
+      "compiler": "gcc-2.7.2-psx-lib",
+      "cflags": [
+        "-O2",
+        "-G0",
+        "-mhard-float"
+      ],
+      "variant_reason": "Biblioteca de PSY-Q compilada con gcc 2.7.2-psx-lib, como el SLUS: epílogo addiu sp antes de jr y nop en el hueco (100 % con ese compilador y 63-85 % con 2.8.1)."
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/sdk/sdk_80078BC0.c",
+      "category": "sdk",
+      "range": [
+        "0x80078BC0",
+        "0x80078CD0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/game_80078CD0.c",
+      "category": "game",
+      "range": [
+        "0x80078CD0",
+        "0x80079330"
+      ],
+      "compiler": "gcc-2.7.2-psx-lib",
+      "cflags": [
+        "-O2",
+        "-G0",
+        "-mhard-float"
+      ],
+      "variant_reason": "Biblioteca de PSY-Q compilada con gcc 2.7.2-psx-lib, como game_800768D0 y game_800786F8: el ensamblador expande los accesos a globales (lui a0 / lw a0,lo(a0)); con 2.8.1 gcc los parte en otro registro."
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/sdk/sdk_80079330.c",
+      "category": "sdk",
+      "range": [
+        "0x80079330",
+        "0x8007A1A0"
+      ]
+    },
+    {
+      "exe": "shell",
+      "source": "src/shell/game_8007A1A0.c",
+      "category": "game",
+      "range": [
+        "0x8007A1A0",
+        "0x8007A210"
+      ]
+    },
+    {
+      "exe": "slus_009.74",
+      "source": "src/main/main_text2.c",
+      "category": "game",
+      "range": [
+        "0x800362E8",
+        "0x80037D90"
+      ],
+      "compiler": "gcc-2.8.1-psx",
+      "cflags": [
+        "-O2",
+        "-G8"
+      ],
+      "variant_reason": "Módulo de memoria, CD y bucle principal compilado con otro compilador: accede a globales con $gp (-G8) y su epílogo rellena el hueco de jr con addiu sp (gcc 2.8.x). func_80036AF8 y func_80036BF0 solo coinciden con gcc-2.8.1-psx/2.91.66 y -G8; nunca con 2.7.2."
+    },
+    {
+      "exe": "level",
+      "source": "src/level/collide.c",
+      "category": "game",
+      "range": [
+        "0x8003D698",
+        "0x8003F1F8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/anim.c",
+      "category": "game",
+      "range": [
+        "0x8003F1F8",
+        "0x80041260"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/sound.c",
+      "category": "game",
+      "range": [
+        "0x80041260",
+        "0x80042DF8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/projectile.c",
+      "category": "game",
+      "range": [
+        "0x80042DF8",
+        "0x80046A88"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/spin_prop.c",
+      "category": "game",
+      "range": [
+        "0x80046A88",
+        "0x80046C38"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/camera.c",
+      "category": "game",
+      "range": [
+        "0x80046C38",
+        "0x800493A0"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/cd.c",
+      "category": "game",
+      "range": [
+        "0x800493A0",
+        "0x8004A828"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/obj_collide.c",
+      "category": "game",
+      "range": [
+        "0x8004A828",
+        "0x8004D590"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/pad.c",
+      "category": "game",
+      "range": [
+        "0x8004D590",
+        "0x8004DE80"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/decal.c",
+      "category": "game",
+      "range": [
+        "0x8004DE80",
+        "0x8004E798"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/panel.c",
+      "category": "game",
+      "range": [
+        "0x8004E798",
+        "0x8004F488"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/fade.c",
+      "category": "game",
+      "range": [
+        "0x8004F488",
+        "0x800501B8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/display.c",
+      "category": "game",
+      "range": [
+        "0x800501B8",
+        "0x80050658"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/enemy_attach.c",
+      "category": "game",
+      "range": [
+        "0x80050658",
+        "0x80052D70"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/event.c",
+      "category": "game",
+      "range": [
+        "0x80052D70",
+        "0x80053AC0"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/scene.c",
+      "category": "game",
+      "range": [
+        "0x80053AC0",
+        "0x80054498"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/tex_anim.c",
+      "category": "game",
+      "range": [
+        "0x80054498",
+        "0x80054AB8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/dog.c",
+      "category": "game",
+      "range": [
+        "0x80054AB8",
+        "0x80055198"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/enemy.c",
+      "category": "game",
+      "range": [
+        "0x80055198",
+        "0x80056B00"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/ai_sight.c",
+      "category": "game",
+      "range": [
+        "0x80056B00",
+        "0x80057D9C"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/anim_cmd.c",
+      "category": "game",
+      "range": [
+        "0x80057D9C",
+        "0x8005D238"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/prop.c",
+      "category": "game",
+      "range": [
+        "0x8005D238",
+        "0x8005F260"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/text.c",
+      "category": "game",
+      "range": [
+        "0x8005F260",
+        "0x8005FB20"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/floor.c",
+      "category": "game",
+      "range": [
+        "0x8005FB20",
+        "0x800604D0"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/hit_indicator.c",
+      "category": "game",
+      "range": [
+        "0x800604D0",
+        "0x80061130"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/builtin.c",
+      "category": "game",
+      "range": [
+        "0x80061130",
+        "0x80061568"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/main_loop.c",
+      "category": "game",
+      "range": [
+        "0x80061568",
+        "0x80064858"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/script.c",
+      "category": "game",
+      "range": [
+        "0x80064858",
+        "0x8006A318"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/objects.c",
+      "category": "game",
+      "range": [
+        "0x8006A318",
+        "0x8006DCA0"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/particles.c",
+      "category": "game",
+      "range": [
+        "0x8006DCA0",
+        "0x80070F24"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/explosion.c",
+      "category": "game",
+      "range": [
+        "0x80070F24",
+        "0x80072244"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/blood.c",
+      "category": "game",
+      "range": [
+        "0x80072244",
+        "0x800732F8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/debris.c",
+      "category": "game",
+      "range": [
+        "0x800732F8",
+        "0x80074AD8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/spawn.c",
+      "category": "game",
+      "range": [
+        "0x80074AD8",
+        "0x800756D8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/control.c",
+      "category": "game",
+      "range": [
+        "0x800756D8",
+        "0x800770A8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/walls.c",
+      "category": "game",
+      "range": [
+        "0x800770A8",
+        "0x80079718"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/player.c",
+      "category": "game",
+      "range": [
+        "0x80079718",
+        "0x80080480"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/render.c",
+      "category": "game",
+      "range": [
+        "0x80080480",
+        "0x80082E88"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/pickup.c",
+      "category": "game",
+      "range": [
+        "0x80082E88",
+        "0x80083988"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/trigger.c",
+      "category": "game",
+      "range": [
+        "0x80083988",
+        "0x80084718"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/pose.c",
+      "category": "game",
+      "range": [
+        "0x80084718",
+        "0x80086670"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/load_scene.c",
+      "category": "game",
+      "range": [
+        "0x80086670",
+        "0x80087FA0"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/delayed_sound.c",
+      "category": "game",
+      "range": [
+        "0x80087FA0",
+        "0x80088170"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/sky.c",
+      "category": "game",
+      "range": [
+        "0x80088170",
+        "0x80089D68"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/free_later.c",
+      "category": "game",
+      "range": [
+        "0x80089D68",
+        "0x8008A6A8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/music.c",
+      "category": "game",
+      "range": [
+        "0x8008A6A8",
+        "0x8008ABF8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/screen.c",
+      "category": "game",
+      "range": [
+        "0x8008ABF8",
+        "0x8008B3E8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/tsp.c",
+      "category": "game",
+      "range": [
+        "0x8008B3E8",
+        "0x8008CCC8"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/view.c",
+      "category": "game",
+      "range": [
+        "0x8008CCC8",
+        "0x8008D660"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/matrix.c",
+      "category": "game",
+      "range": [
+        "0x8008D660",
+        "0x8008EA70"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/enemy_pool.c",
+      "category": "game",
+      "range": [
+        "0x8008EA70",
+        "0x8008EFA0"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/v2.c",
+      "category": "game",
+      "range": [
+        "0x8008EFA0",
+        "0x80090A30"
+      ]
+    },
+    {
+      "exe": "level",
+      "source": "src/level/idle.c",
+      "category": "game",
+      "range": [
+        "0x80090A30",
+        "0x80090DE4"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/collide.c",
+      "category": "game",
+      "range": [
+        "0x8003D9A8",
+        "0x8003F508"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/anim.c",
+      "category": "game",
+      "range": [
+        "0x8003F508",
+        "0x80041628"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/sound.c",
+      "category": "game",
+      "range": [
+        "0x80041628",
+        "0x800431A0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/projectile.c",
+      "category": "game",
+      "range": [
+        "0x800431A0",
+        "0x80046E80"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/camera.c",
+      "category": "game",
+      "range": [
+        "0x80046E80",
+        "0x80049D88"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/cd.c",
+      "category": "game",
+      "range": [
+        "0x80049D88",
+        "0x8004B180"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/obj_collide.c",
+      "category": "game",
+      "range": [
+        "0x8004B180",
+        "0x8004E288"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/pad.c",
+      "category": "game",
+      "range": [
+        "0x8004E288",
+        "0x8004EBE8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/decal.c",
+      "category": "game",
+      "range": [
+        "0x8004EBE8",
+        "0x8004F500"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/panel.c",
+      "category": "game",
+      "range": [
+        "0x8004F500",
+        "0x800501F0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/fade.c",
+      "category": "game",
+      "range": [
+        "0x800501F0",
+        "0x80050FA8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/display.c",
+      "category": "game",
+      "range": [
+        "0x80050FA8",
+        "0x800517E8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/enemy_attach.c",
+      "category": "game",
+      "range": [
+        "0x800517E8",
+        "0x800529C8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/event.c",
+      "category": "game",
+      "range": [
+        "0x800529C8",
+        "0x80053548"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/scene.c",
+      "category": "game",
+      "range": [
+        "0x80053548",
+        "0x80053EF0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/tex_anim.c",
+      "category": "game",
+      "range": [
+        "0x80053EF0",
+        "0x80054510"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/ai_sight.c",
+      "category": "game",
+      "range": [
+        "0x80054510",
+        "0x800557D8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/anim_cmd.c",
+      "category": "game",
+      "range": [
+        "0x800557D8",
+        "0x8005AA78"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/prop.c",
+      "category": "game",
+      "range": [
+        "0x8005AA78",
+        "0x8005ABD0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/text.c",
+      "category": "game",
+      "range": [
+        "0x8005ABD0",
+        "0x8005B490"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/floor.c",
+      "category": "game",
+      "range": [
+        "0x8005B490",
+        "0x8005BE40"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/radar.c",
+      "category": "game",
+      "range": [
+        "0x8005BE40",
+        "0x8005C7F0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/builtin.c",
+      "category": "game",
+      "range": [
+        "0x8005C7F0",
+        "0x8005CB80"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/main_loop.c",
+      "category": "game",
+      "range": [
+        "0x8005CB80",
+        "0x8005F9A0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/script.c",
+      "category": "game",
+      "range": [
+        "0x8005F9A0",
+        "0x800653D8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/objects.c",
+      "category": "game",
+      "range": [
+        "0x800653D8",
+        "0x80068E58"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/particles.c",
+      "category": "game",
+      "range": [
+        "0x80068E58",
+        "0x8006C13C"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/explosion.c",
+      "category": "game",
+      "range": [
+        "0x8006C13C",
+        "0x8006D634"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/debris.c",
+      "category": "game",
+      "range": [
+        "0x8006D634",
+        "0x8006EE70"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/spawn.c",
+      "category": "game",
+      "range": [
+        "0x8006EE70",
+        "0x8006FD98"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/control.c",
+      "category": "game",
+      "range": [
+        "0x8006FD98",
+        "0x80071C58"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/walls.c",
+      "category": "game",
+      "range": [
+        "0x80071C58",
+        "0x800742C8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/player.c",
+      "category": "game",
+      "range": [
+        "0x800742C8",
+        "0x8007DAC0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/render.c",
+      "category": "game",
+      "range": [
+        "0x8007DAC0",
+        "0x800804C8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/powerup.c",
+      "category": "game",
+      "range": [
+        "0x800804C8",
+        "0x800824D4"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/pickup.c",
+      "category": "game",
+      "range": [
+        "0x800824D4",
+        "0x80082930"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/trigger.c",
+      "category": "game",
+      "range": [
+        "0x80082930",
+        "0x800836C0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/pose.c",
+      "category": "game",
+      "range": [
+        "0x800836C0",
+        "0x80085AD0"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/load_scene.c",
+      "category": "game",
+      "range": [
+        "0x80085AD0",
+        "0x80087880"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/delayed_sound.c",
+      "category": "game",
+      "range": [
+        "0x80087880",
+        "0x80087A50"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/sky.c",
+      "category": "game",
+      "range": [
+        "0x80087A50",
+        "0x80088818"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/free_later.c",
+      "category": "game",
+      "range": [
+        "0x80088818",
+        "0x80089158"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/music.c",
+      "category": "game",
+      "range": [
+        "0x80089158",
+        "0x800896A8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/screen.c",
+      "category": "game",
+      "range": [
+        "0x800896A8",
+        "0x80089E98"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/tsp.c",
+      "category": "game",
+      "range": [
+        "0x80089E98",
+        "0x8008AEC8"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/view.c",
+      "category": "game",
+      "range": [
+        "0x8008AEC8",
+        "0x8008B860"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/matrix.c",
+      "category": "game",
+      "range": [
+        "0x8008B860",
+        "0x8008CD00"
+      ]
+    },
+    {
+      "exe": "level2p",
+      "source": "src/level2p/idle.c",
+      "category": "game",
+      "range": [
+        "0x8008CD00",
+        "0x8008D0B4"
+      ]
+    }
+  ]
+}

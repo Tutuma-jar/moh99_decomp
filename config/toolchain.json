@@ -1,0 +1,33 @@
+{
+  "_comment": "Herramientas binarias del build: los dos compiladores que pide config/units.json (gcc 2.8.1; gcc 2.7.2 con un parche, compilado desde su fuente), binutils y objdiff-cli (lo usa tools/try_func.py). Versiones fijadas y sha256 obligatorio. Lo usa tools/setup.sh. gcc-source: fuente de GNU + parche del repo, compilado con el zig de .venv (ziglang en tools/requirements.txt); su sello incluye el sha256 del parche.",
+  "tools": {
+    "gcc-2.8.1-psx": {
+      "kind": "tarball",
+      "url": "https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.8.1-psx.tar.gz",
+      "sha256": "f6f6e883942d4d3289d048236c672e71ed410e546aaae8ff655952f1567e1be0",
+      "install_to": "tools/bin/gcc-2.8.1-psx"
+    },
+    "gcc-2.7.2-psx-lib": {
+      "kind": "gcc-source",
+      "url": "https://ftp.gnu.org/old-gnu/gcc/gcc-2.7.2.tar.gz",
+      "sha256": "7cd8bce5c3aeec59a72ecc2d3d5123864a817b14cdbd0680b1a969c3bccc5da5",
+      "patch": "tools/patches/gcc-2.7.2-psx-lib.patch",
+      "install_to": "tools/bin/gcc-2.7.2-psx-lib",
+      "target": "mips-sony-psx"
+    },
+    "objdiff-cli": {
+      "kind": "binary",
+      "url": "https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-cli-linux-x86_64",
+      "sha256": "e823ae932a56c68dcd86b68d12f2268c953e0c027402162c8a6dfa6a00d65008",
+      "install_to": "tools/bin/objdiff-cli"
+    },
+    "binutils": {
+      "kind": "binutils-source",
+      "version": "2.35.2",
+      "url": "https://ftp.gnu.org/gnu/binutils/binutils-2.35.2.tar.xz",
+      "sha256": "dcd5b0416e7b0a9b24bed76cd8c6c132526805761863150a26d016415b8bdc7b",
+      "install_to": "tools/bin/binutils",
+      "target": "mipsel-linux-gnu"
+    }
+  }
+}

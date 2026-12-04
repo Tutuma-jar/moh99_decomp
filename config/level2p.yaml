@@ -1,0 +1,126 @@
+# Configuración de splat para LEVEL2P.BIN (feature 002, research R1/R2).
+# Overlay sin cabecera, cargado en 0x80039D90. Cambiar este archivo es riesgo alto.
+name: LEVEL2P.BIN
+sha1: 5cdd396be3c06ebc9ea1340ce54c85d358ca37a0
+options:
+  basename: level2p
+  base_path: ..
+  target_path: disc/extracted/LEVEL2P.BIN
+  elf_path: build/level2p.elf
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/level2p
+  src_path: src/level2p
+  build_path: build
+  ld_script_path: build/level2p.ld
+  ld_dependencies: True
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
+  create_asm_dependencies: True
+
+  find_file_boundaries: False
+  # $gp del SLUS (lo fija su crt0); los overlays comparten el mismo espacio.
+  gp_value: 0x80035D1C
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  # Símbolos: los del SLUS (los overlays lo llaman) y los propios de este espacio de direcciones.
+  symbol_addrs_path:
+    - config/symbols.txt
+    - config/symbols.level2p.txt
+  undefined_syms_auto_path: build/level2p.undefined_syms_auto.txt
+  undefined_funcs_auto_path: build/level2p.undefined_funcs_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: level2p
+    type: code
+    start: 0x0
+    vram: 0x80039D90
+    align: 4
+    subsegments:
+      # Identificador del overlay y rodata.
+      - [0x0, .rodata, collide]
+      - [0x20, .rodata, camera]
+      - [0x40, .rodata, cd]
+      - [0x4A8, .rodata, obj_collide]
+      - [0x580, .rodata, pad]
+      - [0x600, .rodata, display]
+      - [0x638, .rodata, enemy_attach]
+      - [0x650, .rodata, event]
+      - [0x2300, .rodata, scene]
+      - [0x2340, .rodata, anim_cmd]
+      - [0x2470, .rodata, main_loop]
+      - [0x2730, .rodata, script]
+      - [0x2F90, .rodata, objects]
+      - [0x2FF8, .rodata, spawn]
+      - [0x3018, .rodata, walls]
+      - [0x3038, .rodata, player]
+      - [0x3460, .rodata, powerup]
+      - [0x35D0, .rodata, load_scene]
+      - [0x39D8, .rodata, sky]
+      - [0x3AA0, .rodata, free_later]
+      - [0x3AB8, .rodata, music]
+      - [0x3B50, .rodata, tsp]
+      # Código (0x8003D9A8–0x8008D0B4).
+      - [0x3C18, c, collide]
+      - [0x5778, c, anim]
+      - [0x7898, c, sound]
+      - [0x9410, c, projectile]
+      - [0xD0F0, c, camera]
+      - [0xFFF8, c, cd]
+      - [0x113F0, c, obj_collide]
+      - [0x144F8, c, pad]
+      - [0x14E58, c, decal]
+      - [0x15770, c, panel]
+      - [0x16460, c, fade]
+      - [0x17218, c, display]
+      - [0x17A58, c, enemy_attach]
+      - [0x18C38, c, event]
+      - [0x197B8, c, scene]
+      - [0x1A160, c, tex_anim]
+      - [0x1A780, c, ai_sight]
+      - [0x1BA48, c, anim_cmd]
+      - [0x20CE8, c, prop]
+      - [0x20E40, c, text]
+      - [0x21700, c, floor]
+      - [0x220B0, c, radar]
+      - [0x22A60, c, builtin]
+      - [0x22DF0, c, main_loop]
+      - [0x25C10, c, script]
+      - [0x2B648, c, objects]
+      - [0x2F0C8, c, particles]
+      - [0x323AC, c, explosion]
+      - [0x338A4, c, debris]
+      - [0x350E0, c, spawn]
+      - [0x36008, c, control]
+      - [0x37EC8, c, walls]
+      - [0x3A538, c, player]
+      - [0x43D30, c, render]
+      - [0x46738, c, powerup]
+      - [0x48744, c, pickup]
+      - [0x48BA0, c, trigger]
+      - [0x49930, c, pose]
+      - [0x4BD40, c, load_scene]
+      - [0x4DAF0, c, delayed_sound]
+      - [0x4DCC0, c, sky]
+      - [0x4EA88, c, free_later]
+      - [0x4F3C8, c, music]
+      - [0x4F918, c, screen]
+      - [0x50108, c, tsp]
+      - [0x51138, c, view]
+      - [0x51AD0, c, matrix]
+      - [0x52F70, c, idle]
+      - [0x53324, data, level2p_data]
+  - [0x7C620]

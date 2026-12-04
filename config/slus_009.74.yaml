@@ -1,0 +1,123 @@
+# Configuración de splat para SLUS_009.74 (research R3 de la feature 001).
+# Cambiar este archivo es riesgo alto.
+name: SLUS_009.74
+sha1: 34d12aaa116cb1e87a7231dc97698b02a7e4a0a4
+options:
+  basename: slus_009.74
+  base_path: ..
+  target_path: disc/extracted/SLUS_009.74
+  elf_path: build/slus_009.74.elf
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/main
+  src_path: src/main
+  build_path: build
+  ld_script_path: build/slus_009.74.ld
+  ld_dependencies: True
+  # Las secciones originales no están alineadas a 16: no añadir relleno.
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
+  create_asm_dependencies: True
+
+  find_file_boundaries: False
+  # $gp lo fija el crt0 (0x8001E050: lui gp,0x8003 / addiu gp,gp,0x5D1C).
+  gp_value: 0x80035D1C
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  # include/ es nuestro (SKIP_ASM para el CI): splat no debe regenerarlo.
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  # Única fuente de verdad de nombres.
+  symbol_addrs_path:
+    # Lo que solo ve el SLUS: la zona de los overlays (research BV2). Delante; config/symbols.txt es el último.
+    - config/symbols.slus_009.74.txt
+    - config/symbols.txt
+  undefined_syms_auto_path: build/undefined_syms_auto.txt
+  undefined_funcs_auto_path: build/undefined_funcs_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  # El ejecutable tiene dos zonas de código separadas por datos, así que se describe como dos
+  # segmentos: el linker script de splat agrupa código y datos dentro de cada segmento.
+  # Desplazamientos = dirección - 0x80010000 + 0x800 (cabecera).
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    align: 4
+    subsegments:
+      # Asm escrito a mano del dibujo, delante del .rdata de las bibliotecas.
+      - [0x800, c, game_80010000]
+
+  # Zona de código 1, partida en unidades de juego y de SDK (las de SDK, identificadas por las firmas de PSY-Q), con el .rdata
+  # de las bibliotecas delante. Solo son `.rodata` de una unidad las tablas de saltos que emite su C; el resto,
+  # cadenas y tablas del SDK, son datos.
+  - name: main_lib
+    type: code
+    start: 0x4F6C
+    vram: 0x8001476C
+    align: 4
+    subsegments:
+      - [0x4F6C, rodata, lib_rodata1]
+      - [0x53F4, .rodata, game_8001F79C]
+      - [0x5478, rodata, lib_rodata2]
+      - [0x579C, .rodata, game_80022BBC]
+      - [0x5804, rodata, lib_rodata3]
+      - [0x59EC, .rodata, game_80026AD8]
+      - [0x5A00, rodata, lib_rodata4]
+      - [0x5B5C, c, sdk/sdk_8001535C]  # SDK de Sony (PSY-Q 4.6)
+      - [0x629C, c, game_80015A9C]
+      - [0x6328, c, sdk/sdk_80015B28]  # SDK de Sony (PSY-Q 4.6)
+      - [0x71FC, c, game_800169FC]
+      - [0x7330, c, sdk/sdk_80016B30]  # SDK de Sony (PSY-Q 4.6)
+      - [0x7360, c, game_80016B60]
+      - [0x9A20, c, sdk/sdk_80019220]  # SDK de Sony (PSY-Q 4.6)
+      - [0xB290, c, game_8001AA90]
+      - [0xB3C8, c, sdk/sdk_8001ABC8]  # SDK de Sony (PSY-Q 4.6)
+      - [0xE7D4, c, game_8001DFD4]
+      - [0xE8EC, c, sdk/sdk_8001E0EC]  # SDK de Sony (PSY-Q 4.6)
+      - [0xFF9C, c, game_8001F79C]
+      - [0x10368, c, sdk/sdk_8001FB68]  # SDK de Sony (PSY-Q 4.6)
+      - [0x10708, c, game_8001FF08]
+      - [0x109F8, c, sdk/sdk_800201F8]  # SDK de Sony (PSY-Q 4.6)
+      - [0x11748, c, game_80020F48]
+      - [0x12140, c, sdk/sdk_80021940]  # SDK de Sony (PSY-Q 4.6)
+      - [0x133BC, c, game_80022BBC]
+      - [0x1626C, c, sdk/sdk_80025A6C]  # SDK de Sony (PSY-Q 4.6)
+      - [0x172D8, c, game_80026AD8]
+      - [0x186A4, c, sdk/sdk_80027EA4]  # SDK de Sony (PSY-Q 4.6)
+      - [0x192D4, c, game_80028AD4]
+      - [0x19360, c, sdk/sdk_80028B60]  # SDK de Sony (PSY-Q 4.6)
+      - [0x1B0F0, c, game_8002A8F0]
+      - [0x1B180, c, sdk/sdk_8002A980]  # SDK de Sony (PSY-Q 4.6)
+      - [0x1B500, c, game_8002AD00]
+      - [0x1B638, c, sdk/sdk_8002AE38]  # SDK de Sony (PSY-Q 4.6)
+      # Datos entre las dos zonas (rodata/data/sdata sin separar todavía).
+      - [0x1DCF8, data, main_data1]
+
+  - name: main2
+    type: code
+    start: 0x269E0
+    vram: 0x800361E0
+    align: 4
+    subsegments:
+      # Zona de código 2 (llamada desde el crt0: 0x80036B20, 0x80037060), con su .rodata
+      # delante (tabla de saltos y cadenas): cada .s pendiente lleva la suya.
+      - [0x269E0, .rodata, main_text2]
+      - [0x26AE8, c, main_text2]
+      - [0x28590, data, main_data2]
+  - [0x2A800]

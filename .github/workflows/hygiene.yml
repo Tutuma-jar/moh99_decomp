@@ -1,0 +1,18 @@
+# Rechaza material del juego en cada commit del PR y comprueba que cada cita de research tiene su ancla.
+# No usa ni descarga archivos del juego.
+name: hygiene
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hygiene:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Archivos prohibidos en cada commit del PR
+        run: python3 tools/hygiene.py --range "origin/${{ github.base_ref }}..HEAD"
+      - name: Citas de research con su ancla en docs/research.md
+        run: python3 tools/anchors.py check

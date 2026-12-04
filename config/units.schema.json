@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moh_decomp/units.schema.json",
+  "title": "Receta de compilación (config/units.json)",
+  "type": "object",
+  "required": ["executables", "units"],
+  "additionalProperties": false,
+  "$defs": {
+    "addr": { "type": "string", "pattern": "^0x[0-9A-Fa-f]{8}$" },
+    "flags": { "type": "array", "items": { "type": "string" } },
+    "assembler": {
+      "enum": ["gnu-as", "maspsx"],
+      "description": "gnu-as: GNU as con relleno de huecos de retardo (lo que usó el juego, research R1); maspsx: emulación de ASPSX"
+    }
+  },
+  "properties": {
+    "executables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["target", "splat", "fingerprint", "defaults"],
+        "additionalProperties": false,
+        "properties": {
+          "target": { "type": "string", "description": "Ruta del original dentro de disc/" },
+          "splat": { "type": "string" },
+          "fingerprint": { "type": "string" },
+          "defaults": {
+            "type": "object",
+            "required": ["compiler", "assembler", "cflags"],
+            "additionalProperties": false,
+            "properties": {
+              "compiler": { "type": "string" },
+              "assembler": { "$ref": "#/$defs/assembler" },
+              "cflags": { "$ref": "#/$defs/flags" },
+              "maspsx": { "$ref": "#/$defs/flags" }
+            }
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["exe", "source", "category", "range"],
+        "additionalProperties": false,
+        "properties": {
+          "exe": { "type": "string" },
+          "source": { "type": "string", "pattern": "^src/.+\\.c$" },
+          "category": { "enum": ["game", "sdk"] },
+          "range": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/addr" }, { "$ref": "#/$defs/addr" }], "minItems": 2, "maxItems": 2 },
+          "compiler": { "type": ["string", "null"] },
+          "assembler": { "oneOf": [{ "$ref": "#/$defs/assembler" }, { "type": "null" }] },
+          "cflags": { "oneOf": [{ "$ref": "#/$defs/flags" }, { "type": "null" }] },
+          "maspsx": { "oneOf": [{ "$ref": "#/$defs/flags" }, { "type": "null" }] },
+          "variant_reason": { "type": ["string", "null"] }
+        },
+        "if": {
+          "anyOf": [
+            { "properties": { "compiler": { "type": "string" } }, "required": ["compiler"] },
+            { "properties": { "assembler": { "type": "string" } }, "required": ["assembler"] },
+            { "properties": { "cflags": { "type": "array" } }, "required": ["cflags"] },
+            { "properties": { "maspsx": { "type": "array" } }, "required": ["maspsx"] }
+          ]
+        },
+        "then": { "required": ["variant_reason"], "properties": { "variant_reason": { "type": "string", "minLength": 10 } } }
+      }
+    }
+  }
+}

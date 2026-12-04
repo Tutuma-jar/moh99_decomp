@@ -1,0 +1,36 @@
+# Recompila las unidades afectadas desde main y desde el PR y exige código idéntico; las
+# funciones nuevas en C se comparan con la huella del original (research R4). Sin archivos
+# del juego: el ensamblador original no existe aquí y el C se compila con -DSKIP_ASM.
+name: match
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "include/**"
+      - "config/**"
+      - "tools/**"
+      - ".github/workflows/match.yml"
+permissions:
+  contents: read
+jobs:
+  match:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Caché de la toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            tools/bin
+            tools/cache
+          key: toolchain-${{ runner.os }}-${{ hashFiles('config/toolchain.json', 'tools/patches/**', 'tools/requirements.txt') }}
+      - name: Toolchain fijada (sin hooks)
+        run: tools/setup.sh --no-hooks
+      - name: Tests de las herramientas
+        run: .venv/bin/python -m pytest -q tools/tests
+      - name: Comparar código main ↔ PR
+        run: .venv/bin/python tools/compare_units.py --base "origin/${{ github.base_ref }}" --head HEAD

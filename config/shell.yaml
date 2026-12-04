@@ -1,0 +1,151 @@
+# Configuración de splat para SHELL.BIN (feature 002, research R1/R2).
+# Overlay sin cabecera, cargado en 0x80039D90. Cambiar este archivo es riesgo alto.
+name: SHELL.BIN
+sha1: f8dc782ec9092bb1c80a2e1e76019e6bc2338bf6
+options:
+  basename: shell
+  base_path: ..
+  target_path: disc/extracted/SHELL.BIN
+  elf_path: build/shell.elf
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/shell
+  src_path: src/shell
+  build_path: build
+  ld_script_path: build/shell.ld
+  ld_dependencies: True
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
+  create_asm_dependencies: True
+
+  find_file_boundaries: False
+  # $gp del SLUS (lo fija su crt0); los overlays comparten el mismo espacio.
+  gp_value: 0x80035D1C
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  generate_asm_macros_files: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+
+  # Símbolos: los del SLUS (los overlays lo llaman) y los propios de este espacio de direcciones.
+  symbol_addrs_path:
+    - config/symbols.txt
+    - config/symbols.shell.txt
+  undefined_syms_auto_path: build/shell.undefined_syms_auto.txt
+  undefined_funcs_auto_path: build/shell.undefined_funcs_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+segments:
+  - name: shell
+    type: code
+    start: 0x0
+    vram: 0x80039D90
+    align: 4
+    subsegments:
+      # Identificador del overlay y rodata, repartida entre las unidades C que la usan (en el
+      # mismo orden que su código): cada .s pendiente lleva la suya.
+      - [0x0, .rodata, actor_track]
+      - [0x8, .rodata, file]
+      - [0x88, .rodata, audio_menu]
+      - [0xC8, .rodata, brief_menu]
+      - [0x1E0, .rodata, calib_menu]
+      - [0x230, .rodata, movie_menu]
+      - [0x3F8, .rodata, config_menu]
+      - [0x438, .rodata, ctrl_menu]
+      - [0x4C0, .rodata, card]
+      - [0x500, .rodata, enigma_menu]
+      - [0x560, .rodata, menu]
+      - [0x5B8, .rodata, gallery_menu]
+      - [0x658, .rodata, mission_menu]
+      - [0x898, .rodata, model]
+      - [0x8F8, .rodata, option_menu]
+      - [0x950, .rodata, movie]
+      - [0x968, .rodata, play_menu]
+      - [0x9A0, .rodata, title_menu]
+      - [0xA78, .rodata, uniform_menu]
+      - [0xAD8, .rodata, war_menu]
+      - [0xC88, .rodata, shell_main]
+      - [0x1408, .rodata, progress]
+      - [0x1428, .rodata, save_menu]
+      - [0x15E0, .rodata, video_menu]
+      - [0x1658, .rodata, secret_menu]
+      - [0x16A0, .rodata, mult_opt_menu]
+      - [0x1720, .rodata, medals_menu]
+      - [0x1788, .rodata, post_mis_menu]
+      - [0x1860, .rodata, slide_menu]
+      - [0x18E8, .rodata, dwi_emp_menu]
+      - [0x1978, .rodata, load_menu]
+      - [0x1AE8, .rodata, dev_menu]
+      - [0x1B60, .rodata, eval_menu]
+      - [0x1C00, .rodata, commend_menu]
+      - [0x1C70, .rodata, pm_eval_menu]
+      - [0x1DE8, .rodata, pname_menu]
+      - [0x1E48, .rodata, game_800768D0]
+      - [0x2018, .rodata, sdk/sdk_80078018]
+      - [0x2048, .rodata, game_800786F8]
+      - [0x2098, .rodata, sdk/sdk_80078BC0]
+      - [0x20B8, .rodata, sdk/sdk_80079330]
+      # Código, partido en unidades de juego y de SDK (las de SDK, identificadas por las firmas de PSY-Q).
+      - [0x20C8, c, actor_track]
+      - [0x3248, c, file]
+      - [0x3610, c, texture]
+      - [0x3C48, c, audio_menu]
+      - [0x4F50, c, brief_menu]
+      - [0x5FD0, c, calib_menu]
+      - [0x7A00, c, movie_menu]
+      - [0x8EC8, c, config_menu]
+      - [0x9788, c, ctrl_menu]
+      - [0xB460, c, memory]
+      - [0xB600, c, card]
+      - [0xC900, c, enigma_menu]
+      - [0xF108, c, menu]
+      - [0x12980, c, menu_draw]
+      - [0x13EB0, c, screen]
+      - [0x14650, c, gallery_menu]
+      - [0x15DA0, c, mission_menu]
+      - [0x18130, c, model]
+      - [0x1C4A0, c, option_menu]
+      - [0x1CEC8, c, movie]
+      - [0x1DDC0, c, play_menu]
+      - [0x1EB98, c, title_menu]
+      - [0x20990, c, uniform_menu]
+      - [0x22390, c, war_menu]
+      - [0x23800, c, pad]
+      - [0x257F0, c, resource]
+      - [0x25A10, c, gfx]
+      - [0x25E98, c, shell_main]
+      - [0x28548, c, progress]
+      - [0x291C0, c, sound]
+      - [0x29BB0, c, view]
+      - [0x2A0A0, c, save_menu]
+      - [0x2CAA0, c, video_menu]
+      - [0x2DA90, c, secret_menu]
+      - [0x2EA10, c, mult_opt_menu]
+      - [0x2FED8, c, medals_menu]
+      - [0x30AF8, c, post_mis_menu]
+      - [0x32870, c, slide_menu]
+      - [0x33068, c, dwi_emp_menu]
+      - [0x339D0, c, load_menu]
+      - [0x35CB8, c, dev_menu]
+      - [0x36BD0, c, eval_menu]
+      - [0x382A8, c, commend_menu]
+      - [0x38FA8, c, pm_eval_menu]
+      - [0x3AF90, c, pname_menu]
+      - [0x3CA50, c, sdk/sdk_800767E0]  # SDK de Sony (PSY-Q 4.6)
+      - [0x3CB40, c, game_800768D0]
+      - [0x3E288, c, sdk/sdk_80078018]  # SDK de Sony (PSY-Q 4.6)
+      - [0x3E968, c, game_800786F8]
+      - [0x3EE30, c, sdk/sdk_80078BC0]  # SDK de Sony (PSY-Q 4.6)
+      - [0x3EF40, c, game_80078CD0]
+      - [0x3F5A0, c, sdk/sdk_80079330]  # SDK de Sony (PSY-Q 4.6)
+      - [0x40410, c, game_8007A1A0]
+      - [0x40480, data, shell_data]
+  - [0x55EA8]

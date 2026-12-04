@@ -1,0 +1,1284 @@
+gcc 2.7.2 para PSX con los cambios de 1995-12 a 1997-02 de camino a gcc 2.8 que se ven en el código de las
+bibliotecas de PSY-Q 4.6 (research G10, AY8, BA). Es una reconstrucción: las fechas son las del ChangeLog de
+2.8.1 y lo que 2.8.1 tiene de 1997-03 en adelante (reload_cse_regs, epílogo con el hueco relleno) no está.
+Lo aplica tools/setup.sh (tipo gcc-source de config/toolchain.json) con `patch -p1` sobre
+gcc-2.7.2.tar.gz de GNU. Incluye:
+  - las recetas de decompals/old-gcc para gcc-2.7.2-psx (varargs.h -> stdarg.h, obstack.h,
+    configure, config.sub, config/mips/mips.h, objetivo mips-sony-psx: psx-2.5.7.patch);
+  - reorg.c: find_dead_or_set_registers de gcc 2.8.1 (sigue también los saltos condicionales
+    al buscar los registros muertos en el otro camino de un salto), sin la parte de
+    used_spill_regs, que 2.7.2 no tiene. Con ello reorg mete en el hueco de un salto la
+    instrucción del destino que escribe el registro que lee el salto (árbol de un switch);
+  - combine.c (try_combine): como en gcc 2.8, pone a cero las referencias del registro que
+    escribía I2 también cuando el nuevo I2 ya no lo menciona. Sin eso, el pseudo solo queda en
+    un (use (reg)) y reload le da una ranura de pila (8 bytes más de marco, research C3).
+  - combine.c (find_split_point): parte también SET_DEST (17-12-1995);
+  - combine.c (set_nonzero_bits_and_sign_copies): vale para cualquier pseudo, no solo los locales de un
+    bloque (27-12-1995);
+  - cse.c (find_best_addr): la dirección plegada solo se usa si es más barata (27-12-1995);
+  - reorg.c (fill_simple_delay_slots): llena el hueco de un salto incondicional desde su destino (31-12-1995);
+  - mips.md, mips.c, mips.h: patrones call_internal* y call_value_internal*, con la dirección como operando
+    (17/21-06-1996);
+  - jump.c: condición del store-flag (21-10-1996), `if (...) { x = a; goto l; } x = b` (14-10-1996), inserción
+    detrás del salto (18-09-1996) y no_labels_between_p (29-11-1996);
+  - expr.c (expand_increment): post-incremento de un MEM con la dirección en registro (23-09-1996);
+  - expr.c (NOP_EXPR): sin copiar a registro el operando en memoria (flag_force_mem);
+  - loop.c (combine_givs): uso único del giv DEST_REG (22-09 y 23-10-1996);
+  - reload1.c (alter_reg): ranura de pila sin redondear a 8 (05-02-1997).
+Derivado de GCC (GPL-2.0-or-later).
+
+diff -ruN a/bc-emit.c b/bc-emit.c
+--- a/bc-emit.c
++++ b/bc-emit.c
+@@ -23,7 +23,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include "machmode.h"
+ #include "rtl.h"
+diff -ruN a/calls.c b/calls.c
+--- a/calls.c
++++ b/calls.c
+@@ -26,7 +26,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include "insn-flags.h"
+ 
+diff -ruN a/cccp.c b/cccp.c
+--- a/cccp.c
++++ b/cccp.c
+@@ -206,7 +206,7 @@
+ # define PRINTF_DCL(msg)
+ # define PRINTF_PROTO(ARGS, m, n) PROTO (ARGS) __attribute__ ((format (printf, m, n)))
+ #else
+-# include <varargs.h>
++# include <stdarg.h>
+ # define VA_START(va_list, var) va_start (va_list)
+ # define PRINTF_ALIST(msg) msg, va_alist
+ # define PRINTF_DCL(msg) char *msg; va_dcl
+diff -ruN a/combine.c b/combine.c
+--- a/combine.c
++++ b/combine.c
+@@ -78,7 +78,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ 
+ /* Must precede rtl.h for FFS.  */
+@@ -723,8 +723,6 @@
+ 
+   if (GET_CODE (x) == REG
+       && REGNO (x) >= FIRST_PSEUDO_REGISTER
+-      && reg_n_sets[REGNO (x)] > 1
+-      && reg_basic_block[REGNO (x)] < 0
+       /* If this register is undefined at the start of the file, we can't
+ 	 say what its contents were.  */
+       && ! (basic_block_live_at_start[0][REGNO (x) / REGSET_ELT_BITS]
+@@ -2303,7 +2301,9 @@
+ 
+ 	/* If the reg formerly set in I2 died only once and that was in I3,
+ 	   zero its use count so it won't make `reload' do any work.  */
+-	if (! added_sets_2 && newi2pat == 0 && ! i2dest_in_i2src)
++	if (! added_sets_2
++	    && (newi2pat == 0 || ! reg_mentioned_p (i2dest, newi2pat))
++	    && ! i2dest_in_i2src)
+ 	  {
+ 	    regno = REGNO (i2dest);
+ 	    reg_n_sets[regno]--;
+@@ -2531,6 +2531,11 @@
+       if (split && split != &SET_SRC (x))
+ 	return split;
+ 
++      /* See if we can split SET_DEST as it stands.  */
++      split = find_split_point (&SET_DEST (x), insn);
++      if (split && split != &SET_DEST (x))
++	return split;
++
+       /* See if this is a bitfield assignment with everything constant.  If
+ 	 so, this is an IOR of an AND, so split it into that.  */
+       if (GET_CODE (SET_DEST (x)) == ZERO_EXTRACT
+diff -ruN a/config/mips/mips.c b/config/mips/mips.c
+--- a/config/mips/mips.c
++++ b/config/mips/mips.c
+@@ -647,12 +647,10 @@
+      rtx op;
+      enum machine_mode mode;
+ {
+-  if (GET_CODE (op) == MEM
+-      && (CONSTANT_ADDRESS_P (XEXP (op, 0))
+-	  || (GET_CODE (XEXP (op, 0)) == REG
+-	      && XEXP (op, 0) != arg_pointer_rtx
+-	      && !(REGNO (XEXP (op, 0)) >= FIRST_PSEUDO_REGISTER
+-		   && REGNO (XEXP (op, 0)) <= LAST_VIRTUAL_REGISTER))))
++  if (CONSTANT_ADDRESS_P (op)
++      || (GET_CODE (op) == REG && op != arg_pointer_rtx
++	  && ! (REGNO (op) >= FIRST_PSEUDO_REGISTER
++		&& REGNO (op) <= LAST_VIRTUAL_REGISTER)))
+     return 1;
+   return 0;
+ }
+diff -ruN a/config/mips/mips.h b/config/mips/mips.h
+--- a/config/mips/mips.h
++++ b/config/mips/mips.h
+@@ -405,6 +405,9 @@
+ 			   | TARGET_ENDIAN_DEFAULT)}			\
+ }
+ 
++/* Default little-endian */
++#define TARGET_ENDIAN_DEFAULT 0
++
+ /* Default target_flags if no switches are specified  */
+ 
+ #ifndef TARGET_DEFAULT
+@@ -962,6 +965,22 @@
+ #define ASM_OUTPUT_DESTRUCTOR(file, name)
+ 
+ #endif /* 0 */
++
++/* A C statement to output something to the assembler file to switch to section
++   NAME for object DECL which is either a FUNCTION_DECL, a VAR_DECL or
++   NULL_TREE.  Some target formats do not support arbitrary sections.  Do not
++   define this macro in such cases.  */
++
++#define ASM_OUTPUT_SECTION_NAME(F, DECL, NAME) \
++do {								\
++  extern FILE *asm_out_text_file;				\
++  if ((DECL) && TREE_CODE (DECL) == FUNCTION_DECL)		\
++    fprintf (asm_out_text_file, "\t.section %s,\"ax\",@progbits\n", (NAME)); \
++  else if ((DECL) && TREE_READONLY (DECL))			\
++    fprintf (F, "\t.section %s,\"a\",@progbits\n", (NAME));	\
++  else								\
++    fprintf (F, "\t.section %s,\"aw\",@progbits\n", (NAME));	\
++} while (0)
+ 
+ /* Target machine storage layout */
+ 
+@@ -2979,7 +2998,7 @@
+   {"cmp_op",			{ EQ, NE, GT, GE, GTU, GEU, LT, LE,	\
+ 				  LTU, LEU }},				\
+   {"pc_or_label_operand",	{ PC, LABEL_REF }},			\
+-  {"call_insn_operand",		{ MEM }},				\
++  {"call_insn_operand",		{ CONST_INT, CONST, SYMBOL_REF, REG}},				\
+ 
+ 
+ /* If defined, a C statement to be executed just prior to the
+diff -ruN a/config/mips/mips.md b/config/mips/mips.md
+--- a/config/mips/mips.md
++++ b/config/mips/mips.md
+@@ -6104,7 +6104,7 @@
+     {
+       addr = XEXP (operands[0], 0);
+       if ((GET_CODE (addr) != REG && (!CONSTANT_ADDRESS_P (addr) || TARGET_LONG_CALLS))
+-	  || ! call_insn_operand (operands[0], VOIDmode))
++	  || ! call_insn_operand (addr, VOIDmode))
+ 	XEXP (operands[0], 0) = copy_to_mode_reg (Pmode, addr);
+ 
+       /* In order to pass small structures by value in registers
+@@ -6124,66 +6124,61 @@
+ 	    emit_insn (RTVEC_ELT (adjust, i));
+ 	}
+ 
+-      emit_call_insn (gen_call_internal1 (operands[0], operands[1],
++      emit_call_insn (gen_call_internal0 (operands[0], operands[1],
+ 					  gen_rtx (REG, SImode, GP_REG_FIRST + 31)));
+       DONE;
+     }
+ }")
+ 
++(define_expand "call_internal0"
++  [(parallel [(call (match_operand 0 "" "")
++		    (match_operand 1 "" ""))
++	      (clobber (match_operand:SI 2 "" ""))])]
++  ""
++  "")
++
+ (define_insn "call_internal1"
+-  [(call (match_operand 0 "call_insn_operand" "m")
++  [(call (mem:SI (match_operand 0 "call_insn_operand" "ri"))
+ 	 (match_operand 1 "" "i"))
+    (clobber (match_operand:SI 2 "register_operand" "=d"))]
+   "!TARGET_ABICALLS && !TARGET_LONG_CALLS"
+   "*
+ {
+-  register rtx target = XEXP (operands[0], 0);
++  register rtx target = operands[0];
+ 
+   if (GET_CODE (target) == SYMBOL_REF)
+     return \"%*jal\\t%0\";
+-
+   else if (GET_CODE (target) == CONST_INT)
+-    {
+-      operands[0] = target;
+-      return \"%[li\\t%@,%0\\n\\t%*jal\\t%2,%@%]\";
+-    }
+-
++    return \"%[li\\t%@,%0\\n\\t%*jal\\t%2,%@%]\";
+   else
+-    {
+-      operands[0] = target;
+-      return \"%*jal\\t%2,%0\";
+-    }
++    return \"%*jal\\t%2,%0\";
+ }"
+   [(set_attr "type"	"call")
+    (set_attr "mode"	"none")
+    (set_attr "length"	"1")])
+ 
+ (define_insn "call_internal2"
+-  [(call (match_operand 0 "call_insn_operand" "m")
++  [(call (mem:SI (match_operand 0 "call_insn_operand" "ri"))
+ 	 (match_operand 1 "" "i"))
+    (clobber (match_operand:SI 2 "register_operand" "=d"))]
+   "TARGET_ABICALLS && !TARGET_LONG_CALLS"
+   "*
+ {
+-  register rtx target = XEXP (operands[0], 0);
++  register rtx target = operands[0];
+ 
+   if (GET_CODE (target) == SYMBOL_REF)
+-    return \"jal\\t%0\";
+-
+-  else if (GET_CODE (target) == CONST_INT)
+-    {
+-      operands[0] = target;
+-      return \"li\\t%^,%0\\n\\tjal\\t%2,%^\";
+-    }
+-
+-  else
+     {
+-      operands[0] = target;
+-      if (REGNO (target) != PIC_FUNCTION_ADDR_REGNUM)
+-	return \"move\\t%^,%0\\n\\tjal\\t%2,%^\";
++      if (GET_MODE (target) == SImode)
++	return \"la\\t%^,%0\\n\\tjal\\t%2,%^\";
+       else
+-	return \"jal\\t%2,%0\";
++	return \"dla\\t%^,%0\\n\\tjal\\t%2,%^\";
+     }
++  else if (GET_CODE (target) == CONST_INT)
++    return \"li\\t%^,%0\\n\\tjal\\t%2,%^\";
++  else if (REGNO (target) != PIC_FUNCTION_ADDR_REGNUM)
++    return \"move\\t%^,%0\\n\\tjal\\t%2,%^\";
++  else
++    return \"jal\\t%2,%0\";
+ }"
+   [(set_attr "type"	"call")
+    (set_attr "mode"	"none")
+@@ -6258,7 +6253,7 @@
+     {
+       addr = XEXP (operands[1], 0);
+       if ((GET_CODE (addr) != REG && (!CONSTANT_ADDRESS_P (addr) || TARGET_LONG_CALLS))
+-	  || ! call_insn_operand (operands[1], VOIDmode))
++	  || ! call_insn_operand (addr, VOIDmode))
+ 	XEXP (operands[1], 0) = copy_to_mode_reg (Pmode, addr);
+ 
+       /* In order to pass small structures by value in registers
+@@ -6278,7 +6273,7 @@
+ 	    emit_insn (RTVEC_ELT (adjust, i));
+ 	}
+ 
+-      emit_call_insn (gen_call_value_internal1 (operands[0], operands[1], operands[2],
++      emit_call_insn (gen_call_value_internal0 (operands[0], operands[1], operands[2],
+ 					        gen_rtx (REG, SImode, GP_REG_FIRST + 31)));
+ 
+       DONE;
+@@ -6286,30 +6281,30 @@
+ 
+ }")
+ 
++(define_expand "call_value_internal0"
++  [(parallel [(set (match_operand 0 "" "")
++		   (call (match_operand 1 "" "")
++			 (match_operand 2 "" "")))
++	      (clobber (match_operand:SI 3 "" ""))])]
++  ""
++  "")
++
+ (define_insn "call_value_internal1"
+   [(set (match_operand 0 "register_operand" "=df")
+-        (call (match_operand 1 "call_insn_operand" "m")
++        (call (mem:SI (match_operand 1 "call_insn_operand" "ri"))
+               (match_operand 2 "" "i")))
+    (clobber (match_operand:SI 3 "register_operand" "=d"))]
+   "!TARGET_ABICALLS && !TARGET_LONG_CALLS"
+   "*
+ {
+-  register rtx target = XEXP (operands[1], 0);
++  register rtx target = operands[1];
+ 
+   if (GET_CODE (target) == SYMBOL_REF)
+     return \"%*jal\\t%1\";
+-
+   else if (GET_CODE (target) == CONST_INT)
+-    {
+-      operands[1] = target;
+-      return \"%[li\\t%@,%1\\n\\t%*jal\\t%3,%@%]\";
+-    }
+-
++    return \"%[li\\t%@,%1\\n\\t%*jal\\t%3,%@%]\";
+   else
+-    {
+-      operands[1] = target;
+-      return \"%*jal\\t%3,%1\";
+-    }
++    return \"%*jal\\t%3,%1\";
+ }"
+   [(set_attr "type"	"call")
+    (set_attr "mode"	"none")
+@@ -6317,31 +6312,27 @@
+ 
+ (define_insn "call_value_internal2"
+   [(set (match_operand 0 "register_operand" "=df")
+-        (call (match_operand 1 "call_insn_operand" "m")
++        (call (mem:SI (match_operand 1 "call_insn_operand" "ri"))
+               (match_operand 2 "" "i")))
+    (clobber (match_operand:SI 3 "register_operand" "=d"))]
+   "TARGET_ABICALLS && !TARGET_LONG_CALLS"
+   "*
+ {
+-  register rtx target = XEXP (operands[1], 0);
++  register rtx target = operands[1];
+ 
+   if (GET_CODE (target) == SYMBOL_REF)
+-    return \"jal\\t%1\";
+-
+-  else if (GET_CODE (target) == CONST_INT)
+-    {
+-      operands[1] = target;
+-      return \"li\\t%^,%1\\n\\tjal\\t%3,%^\";
+-    }
+-
+-  else
+     {
+-      operands[1] = target;
+-      if (REGNO (target) != PIC_FUNCTION_ADDR_REGNUM)
+-	return \"move\\t%^,%1\\n\\tjal\\t%3,%^\";
++      if (GET_MODE (target) == SImode)
++	return \"la\\t%^,%1\\n\\tjal\\t%3,%^\";
+       else
+-	return \"jal\\t%3,%1\";
++	return \"dla\\t%^,%1\\n\\tjal\\t%3,%^\";
+     }
++  else if (GET_CODE (target) == CONST_INT)
++    return \"li\\t%^,%1\\n\\tjal\\t%3,%^\";
++  else if (REGNO (target) != PIC_FUNCTION_ADDR_REGNUM)
++    return \"move\\t%^,%1\\n\\tjal\\t%3,%^\";
++  else
++    return \"jal\\t%3,%1\";
+ }"
+   [(set_attr "type"	"call")
+    (set_attr "mode"	"none")
+diff -ruN a/config/mips/psx.h b/config/mips/psx.h
+--- a/config/mips/psx.h
++++ b/config/mips/psx.h
+@@ -0,0 +1,108 @@
++/* Definitions of target machine for GNU compiler.  Iris version.
++   Copyright (C) 1991, 1993, 1995, 1996 Free Software Foundation, Inc.
++
++This file is part of GNU CC.
++
++GNU CC is free software; you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation; either version 2, or (at your option)
++any later version.
++
++GNU CC is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with GNU CC; see the file COPYING.  If not, write to
++the Free Software Foundation, 59 Temple Place - Suite 330,
++Boston, MA 02111-1307, USA.  */
++
++
++/* Definitions by GIL for PSX */
++
++#define TARGET_DEFAULT (MASK_GAS+MASK_SOFT_FLOAT)
++
++#define CPP_PREDEFINES	"-Dmips -DMIPSEL"
++
++#define STARTFILE_SPEC  "%{pg:gcrt1.o%s}%{!pg:%{p:mcrt1.o%s}%{!p:crt1.o%s}}"
++
++#define CPP_SPEC "\
++%{!ansi:-D__EXTENSIONS__} -D_MIPSEL \
++%{.S:	-D_LANGUAGE_ASSEMBLY %{!ansi:-DLANGUAGE_ASSEMBLY}} \
++%{.s:	-D_LANGUAGE_ASSEMBLY %{!ansi:-DLANGUAGE_ASSEMBLY}} \
++%{.cc:	-D_LANGUAGE_C_PLUS_PLUS} \
++%{.cxx:	-D_LANGUAGE_C_PLUS_PLUS} \
++%{.C:	-D_LANGUAGE_C_PLUS_PLUS} \
++%{.m:	-D_LANGUAGE_OBJECTIVE_C} \
++%{!.S: %{!.s: %{!.cc: %{!.cxx: %{!.C: %{!.m: -D_LANGUAGE_C %{!ansi:-DLANGUAGE_C}}}}}}} \
++%{mlong64:-D__SIZE_TYPE__=long\\ unsigned\\ int -D__PTRDIFF_TYPE__=long\\ int} \
++%{!mlong64:-D__SIZE_TYPE__=unsigned\\ int -D__PTRDIFF_TYPE__=int} \
++%{mips3:-U__mips -D__mips=3}"
++
++#define LIB_SPEC	\
++	"%{!p:%{!pg:%{!static:%{!g*:-lc_s}} -lc}}%{p:-lc_p}%{pg:-lc_p} crtn.o%s"
++
++#define MACHINE_TYPE	"Sony Playstation"
++
++#define TARGET_ENDIAN_DEFAULT 0
++
++/* A C statement to output something to the assembler file to switch to section
++   NAME for object DECL which is either a FUNCTION_DECL, a VAR_DECL or
++   NULL_TREE.  Some target formats do not support arbitrary sections.  Do not
++   define this macro in such cases.  */
++
++#define ASM_OUTPUT_SECTION_NAME(FILE, NAME) \
++  fprintf (FILE, "\t.section %s,\"aw\",@progbits\n", (NAME))
++
++/* GIL: R3000 machine supports ISA 1 */
++#define MIPS_ISA_DEFAULT 1
++/* GIL: set to r3000 */
++#define MIPS_CPU_STRING_DEFAULT "R3000"
++
++/* End of GIL for PSX */
++
++
++#define SGI_TARGET 1		/* inform other mips files this is SGI */
++
++/* Always use 1 for .file number.  I [meissner@osf.org] wonder why
++   IRIS needs this.  */
++
++#define SET_FILE_NUMBER() ++num_source_filenames
++
++/* Put out a label after a .loc.  I [meissner@osf.org] wonder why
++   IRIS needs this.  */
++
++#define LABEL_AFTER_LOC(STREAM) fprintf (STREAM, "LM%d:\n", ++sym_lineno)
++
++#define STACK_ARGS_ADJUST(SIZE)                                         \
++{                                                                       \
++  SIZE.constant += 4;                                                   \
++  if (SIZE.constant < 32)						\
++    SIZE.constant = 32;                                                 \
++}
++
++/* Do not allow `$' in identifiers.  */
++
++#define DOLLARS_IN_IDENTIFIERS 0
++
++/* Tell G++ not to create constructors or destructors with $'s in them.  */
++
++#define NO_DOLLAR_IN_LABEL 1
++
++/* Specify wchar_t type.  */
++#define WCHAR_TYPE	"unsigned char"
++#define WCHAR_TYPE_SIZE BITS_PER_UNIT
++
++/* Generate calls to memcpy, etc., not bcopy, etc.  */
++#define TARGET_MEM_FUNCTIONS
++
++/* Xeeynamo: force to use little-endian */
++#define MIPSEL
++#define BYTES_BIG_ENDIAN 0
++#define WORDS_BIG_ENDIAN 0
++
++/* Plain char is unsigned in the SGI compiler.  */
++#define DEFAULT_SIGNED_CHAR 0
++
++#include "mips/mips.h"
+diff -ruN a/config/mips/xm-psx.h b/config/mips/xm-psx.h
+--- a/config/mips/xm-psx.h
++++ b/config/mips/xm-psx.h
+@@ -0,0 +1,12 @@
++#define USG
++
++#include "mips/xm-mips.h"
++
++#define USG
++#define HAVE_VPRINTF
++
++/*
++#define bcopy(a,b,c) memcpy (b,a,c)
++#define bzero(a,b) memset (a,0,b)
++#define bcmp(a,b,c) memcmp (a,b,c)
++*/
+\ No newline at end of file
+diff -ruN a/config.sub b/config.sub
+--- a/config.sub
++++ b/config.sub
+@@ -62,11 +62,21 @@
+ 	;;
+ esac
+ 
+-# Separate what the user gave into CPU-COMPANY and OS (if any).
+-basic_machine=`echo $1 | sed 's/-[^-]*$//'`
+-if [ $basic_machine != $1 ]
+-then os=`echo $1 | sed 's/.*-/-/'`
+-else os=; fi
++# Separate what the user gave into CPU-COMPANY and OS or KERNEL-OS (if any).    
++# Here we must recognize all the valid KERNEL-OS combinations.
++maybe_os=`echo $1 | sed 's/^\(.*\)-\([^-]*-[^-]*\)$/\2/'`
++case $maybe_os in
++  linux-gnu*)
++    os=-$maybe_os
++    basic_machine=`echo $1 | sed 's/^\(.*\)-\([^-]*-[^-]*\)$/\1/'`
++    ;;
++  *)
++    basic_machine=`echo $1 | sed 's/-[^-]*$//'`
++    if [ $basic_machine != $1 ]
++    then os=`echo $1 | sed 's/.*-/-/'`
++    else os=; fi
++    ;;
++esac
+ 
+ ### Let's recognize common machines as not being operating systems so
+ ### that things like config.sub decstation-3100 work.  We also
+@@ -456,6 +466,10 @@
+ 	rm[46]00)
+ 		basic_machine=mips-siemens
+ 		;;
++	psx)
++		basic_machine=mips-sony
++		os=-psx
++		;;
+ 	rtpc | rtpc-*)
+ 		basic_machine=romp-ibm
+ 		;;
+@@ -696,6 +710,9 @@
+ 	-xenix)
+ 		os=-xenix
+ 		;;
++	-psx)
++		os=-psx
++		;;
+ 	-none)
+ 		;;
+ 	*)
+diff -ruN a/configure b/configure
+--- a/configure
++++ b/configure
+@@ -1790,6 +1790,24 @@
+ 		fi
+ 		xmake_file=mips/x-sony
+ 		;;
++	mips-sony-psx*)		# Sony Playstation
++		tm_file=mips/psx.h
++		xm_file=mips/xm-psx.h
++		elf=yes
++		gnu_ld=yes
++		gas=yes
++		DEFS=-Dpsx -D__psx__ -D__psx
++		if [ x$gas = xyes ]
++		then
++			tmake_file=mips/t-mips-gas
++		else
++			extra_passes="mips-tfile mips-tdump"
++		fi
++		if [ x$gnu_ld != xyes ]
++		then
++			use_collect2=yes
++		fi
++		;;
+ 	mips-sony-sysv*)		# Sony NEWS 3800 with NEWSOS5.0.
+ 					# That is based on svr4.
+ 		# t-svr4 is not right because this system doesn't use ELF.
+@@ -2379,6 +2397,8 @@
+ 	esac
+ 
+ 	case $machine in
++	*-*-linux-gnu*)
++		;; # Existing Linux/GNU systems do not use the GNU setup.
+ 	*-*-gnu*)
+ 		# On the GNU system, the setup is just about the same on
+ 		# each different CPU.  The specific machines that GNU
+diff -ruN a/cse.c b/cse.c
+--- a/cse.c
++++ b/cse.c
+@@ -2660,9 +2660,20 @@
+      sometimes simplify the expression.  Many simplifications
+      will not be valid, but some, usually applying the associative rule, will
+      be valid and produce better code.  */
+-  if (GET_CODE (addr) != REG
+-      && validate_change (insn, loc, fold_rtx (addr, insn), 0))
+-    addr = *loc;
++  if (GET_CODE (addr) != REG)
++    {
++      rtx folded = fold_rtx (copy_rtx (addr), NULL_RTX);
++
++#ifdef ADDRESS_COST
++      if ((ADDRESS_COST (folded) < ADDRESS_COST (addr)
++	   || (ADDRESS_COST (folded) == ADDRESS_COST (addr)
++	       && rtx_cost (folded, MEM) > rtx_cost (addr, MEM)))
++#else
++      if (rtx_cost (folded, MEM) < rtx_cost (addr, MEM)
++#endif
++	  && validate_change (insn, loc, folded, 0))
++	addr = folded;
++    }
+ 	
+   /* If this address is not in the hash table, we can't look for equivalences
+      of the whole address.  Also, ignore if volatile.  */
+diff -ruN a/emit-rtl.c b/emit-rtl.c
+--- a/emit-rtl.c
++++ b/emit-rtl.c
+@@ -38,7 +38,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include "rtl.h"
+ #include "tree.h"
+diff -ruN a/expr.c b/expr.c
+--- a/expr.c
++++ b/expr.c
+@@ -5143,9 +5143,6 @@
+       if (modifier == EXPAND_INITIALIZER)
+ 	return gen_rtx (unsignedp ? ZERO_EXTEND : SIGN_EXTEND, mode, op0);
+ 
+-      if (flag_force_mem && GET_CODE (op0) == MEM)
+-	op0 = copy_to_reg (op0);
+-
+       if (target == 0)
+ 	return
+ 	  convert_to_mode (mode, op0,
+@@ -8640,6 +8637,24 @@
+ 
+ 	  return enqueue_insn (op0, GEN_FCN (icode) (op0, op0, op1));
+ 	}
++      if (icode != (int) CODE_FOR_nothing && GET_CODE (op0) == MEM)
++	{
++	  rtx addr = (general_operand (XEXP (op0, 0), mode)
++		      ? force_reg (Pmode, XEXP (op0, 0))
++		      : copy_to_reg (XEXP (op0, 0)));
++	  rtx temp, result;
++
++	  op0 = change_address (op0, VOIDmode, addr);
++	  temp = force_reg (GET_MODE (op0), op0);
++	  if (! (*insn_operand_predicate[icode][2]) (op1, mode))
++	    op1 = force_reg (mode, op1);
++
++	  /* The increment queue is LIFO, thus we have to `queue'
++	     the instructions in reverse order.  */
++	  enqueue_insn (op0, gen_move_insn (op0, temp));
++	  result = enqueue_insn (temp, GEN_FCN (icode) (temp, temp, op1));
++	  return result;
++	}
+     }
+ 
+   /* Preincrement, or we can't increment with one simple insn.  */
+diff -ruN a/final.c b/final.c
+--- a/final.c
++++ b/final.c
+@@ -48,7 +48,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include <stdio.h>
+ #include <ctype.h>
+diff -ruN a/gcc.c b/gcc.c
+--- a/gcc.c
++++ b/gcc.c
+@@ -50,7 +50,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include <stdio.h>
+ 
+diff -ruN a/genattrtab.c b/genattrtab.c
+--- a/genattrtab.c
++++ b/genattrtab.c
+@@ -100,7 +100,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include "rtl.h"
+ #include "insn-config.h"	/* For REGISTER_CONSTRAINTS */
+diff -ruN a/jump.c b/jump.c
+--- a/jump.c
++++ b/jump.c
+@@ -833,6 +833,94 @@
+ 		}
+ 	    }
+ 
++	  /* Simplify   if (...) { x = a; goto l; } x = b; by converting it
++	     to         x = a; if (...) goto l; x = b;
++	     if A is sufficiently simple, the test doesn't involve X,
++	     and nothing in the test modifies A or X.
++
++	     If we have small register classes, we also can't do this if X
++	     is a hard register.
++
++	     If the "x = a;" insn has any REG_NOTES, we don't do this because
++	     of the possibility that we are running after CSE and there is a
++	     REG_EQUAL note that is only valid if the branch has already been
++	     taken.  If we move the insn with the REG_EQUAL note, we may
++	     fold the comparison to always be false in a later CSE pass.
++	     (We could also delete the REG_NOTES when moving the insn, but it
++	     seems simpler to not move it.)  An exception is that we can move
++	     the insn if the only note is a REG_EQUAL or REG_EQUIV whose
++	     value is the same as "a".
++
++	     INSN is the goto.
++
++	     We set:
++
++	     TEMP to the jump insn preceding "x = a;"
++	     TEMP1 to X
++	     TEMP2 to the insn that sets "x = b;"
++	     TEMP3 to the insn that sets "x = a;"
++	     TEMP4 to the set of "x = a";  */
++
++	  if (this_is_simplejump
++	      && (temp2 = next_active_insn (insn)) != 0
++	      && GET_CODE (temp2) == INSN
++	      && (temp4 = single_set (temp2)) != 0
++	      && GET_CODE (temp1 = SET_DEST (temp4)) == REG
++	      && (temp3 = prev_active_insn (insn)) != 0
++	      && GET_CODE (temp3) == INSN
++	      && (temp4 = single_set (temp3)) != 0
++	      && rtx_equal_p (SET_DEST (temp4), temp1)
++	      && (GET_CODE (SET_SRC (temp4)) == REG
++		  || GET_CODE (SET_SRC (temp4)) == SUBREG
++		  || CONSTANT_P (SET_SRC (temp4)))
++	      && (REG_NOTES (temp3) == 0
++		  || ((REG_NOTE_KIND (REG_NOTES (temp3)) == REG_EQUAL
++		       || REG_NOTE_KIND (REG_NOTES (temp3)) == REG_EQUIV)
++		      && XEXP (REG_NOTES (temp3), 1) == 0
++		      && rtx_equal_p (XEXP (REG_NOTES (temp3), 0),
++				      SET_SRC (temp4))))
++	      && (temp = prev_active_insn (temp3)) != 0
++	      && condjump_p (temp) && ! simplejump_p (temp)
++	      /* TEMP must skip over the "x = a;" insn */
++	      && prev_real_insn (JUMP_LABEL (temp)) == insn
++	      && no_labels_between_p (temp, insn))
++	    {
++	      rtx prev_label = JUMP_LABEL (temp);
++	      rtx insert_after = prev_nonnote_insn (temp);
++
++#ifdef HAVE_cc0
++	      /* We cannot insert anything between a set of cc and its use.  */
++	      if (insert_after && GET_RTX_CLASS (GET_CODE (insert_after)) == 'i'
++		  && sets_cc0_p (PATTERN (insert_after)))
++		insert_after = prev_nonnote_insn (insert_after);
++#endif
++	      ++LABEL_NUSES (prev_label);
++
++	      if (insert_after
++		  && no_labels_between_p (insert_after, temp)
++		  && ! reg_referenced_between_p (temp1, insert_after, temp3)
++		  && ! reg_referenced_between_p (temp1, temp3,
++						 NEXT_INSN (temp2))
++		  && ! reg_set_between_p (temp1, insert_after, temp)
++		  && (GET_CODE (SET_SRC (temp4)) == CONST_INT
++		      || ! reg_set_between_p (SET_SRC (temp4),
++					      insert_after, temp))
++		  && invert_jump (temp, JUMP_LABEL (insn)))
++		{
++		  emit_insn_after_with_line_notes (PATTERN (temp3),
++						   insert_after, temp3);
++		  delete_insn (temp3);
++		  delete_insn (insn);
++		  /* Set NEXT to an insn that we know won't go away.  */
++		  next = temp2;
++		  changed = 1;
++		}
++	      if (prev_label && --LABEL_NUSES (prev_label) == 0)
++		delete_insn (prev_label);
++	      if (changed)
++		continue;
++	    }
++
+ #ifndef HAVE_cc0
+ 	  /* If we have if (...) x = exp;  and branches are expensive,
+ 	     EXP is a single insn, does not have any side effects, cannot
+@@ -1045,13 +1133,6 @@
+ 		 We could handle BLKmode if (1) emit_store_flag could
+ 		 and (2) we could find the size reliably.  */
+ 	      && GET_MODE (XEXP (temp4, 0)) != BLKmode
+-	      /* No point in doing any of this if branches are cheap or we
+-		 don't have conditional moves.  */
+-	      && (BRANCH_COST >= 2
+-#ifdef HAVE_conditional_move
+-		  || 1
+-#endif
+-		  )
+ #ifdef HAVE_cc0
+ 	      /* If the previous insn sets CC0 and something else, we can't
+ 		 do this since we are going to delete that insn.  */
+@@ -1121,7 +1202,7 @@
+ 		    end_sequence ();
+ 
+ 		    emit_insns_before (seq1, temp5);
+-		    emit_insns_before (seq2, insn);
++		    emit_insns_after (seq2, insn);
+ 
+ 		    /* ??? We can also delete the insn that sets X to A.
+ 		       Flow will do it too though.  */
+@@ -1160,8 +1241,19 @@
+ 		     can reverse the condition.  See if (3) applies possibly
+ 		     by reversing the condition.  Prefer reversing to (4) when
+ 		     branches are very expensive.  */
+-		  && ((reversep = 0, temp2 == const0_rtx)
+-		      || (temp3 == const0_rtx
++		  && (((BRANCH_COST >= 2
++			|| STORE_FLAG_VALUE == -1
++			|| (STORE_FLAG_VALUE == 1
++			 /* Check that the mask is a power of two,
++			    so that it can probably be generated
++			    with a shift.  */
++			    && exact_log2 (INTVAL (temp3)) >= 0))
++		       && (reversep = 0, temp2 == const0_rtx))
++		      || ((BRANCH_COST >= 2
++			   || STORE_FLAG_VALUE == -1
++			   || (STORE_FLAG_VALUE == 1
++			       && exact_log2 (INTVAL (temp2)) >= 0))
++			  && temp3 == const0_rtx
+ 			  && (reversep = can_reverse_comparison_p (temp4, insn)))
+ 		      || (BRANCH_COST >= 2
+ 			  && GET_CODE (temp2) == CONST_INT
+@@ -1362,6 +1454,7 @@
+ 		 into our sequence.  */
+ 
+ 	      if ((temp5 = prev_active_insn (insn)) != 0
++		  && no_labels_between_p (temp5, insn)
+ 		  && GET_CODE (temp5) == INSN
+ 		  && (temp6 = single_set (temp5)) != 0
+ 		  && rtx_equal_p (temp2, SET_DEST (temp6))
+diff -ruN a/loop.c b/loop.c
+--- a/loop.c
++++ b/loop.c
+@@ -5514,14 +5514,29 @@
+ 	    /* g2->new_reg set by `combine_givs_p'  */
+ 	    g2->same = g1;
+ 	    g1->combined_with = 1;
+-	    g1->benefit += g2->benefit;
++
++	    /* If one of these givs is a DEST_REG that was only used
++	       once, by the other giv, this is actually a single use.
++	       The DEST_REG has the correct cost, while the other giv
++	       counts the REG use too often.  */
++	    if (g2->giv_type == DEST_REG
++		&& n_times_used[REGNO (g2->dest_reg)] == 1
++		&& reg_mentioned_p (g2->dest_reg, PATTERN (g1->insn)))
++	      g1->benefit = g2->benefit;
++	    else if (g1->giv_type != DEST_REG
++		     || n_times_used[REGNO (g1->dest_reg)] != 1
++		     || ! reg_mentioned_p (g1->dest_reg,
++					   PATTERN (g2->insn)))
++	      {
++		g1->benefit += g2->benefit;
++		g1->times_used += g2->times_used;
++	      }
+ 	    /* ??? The new final_[bg]iv_value code does a much better job
+ 	       of finding replaceable giv's, and hence this code may no
+ 	       longer be necessary.  */
+ 	    if (! g2->replaceable && REG_USERVAR_P (g2->dest_reg))
+ 	      g1->benefit -= copy_cost;
+ 	    g1->lifetime += g2->lifetime;
+-	    g1->times_used += g2->times_used;
+ 
+ 	    if (loop_dump_stream)
+ 	      fprintf (loop_dump_stream, "giv at %d combined with giv at %d\n",
+diff -ruN a/mips-tfile.c b/mips-tfile.c
+--- a/mips-tfile.c
++++ b/mips-tfile.c
+@@ -602,7 +602,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include "config.h"
+ #include <stdio.h>
+diff -ruN a/obstack.h b/obstack.h
+--- a/obstack.h
++++ b/obstack.h
+@@ -338,7 +338,10 @@
+    if (__o->next_free + sizeof (void *) > __o->chunk_limit)		\
+      _obstack_newchunk (__o, sizeof (void *));				\
+    if (!__o->alloc_failed)						\
+-     *((void **)__o->next_free)++ = ((void *)datum);			\
++   { \
++     *((void **)__o->next_free) = ((void *)datum);			\
++     __o->next_free += sizeof (void *);			\
++   } \
+    (void) 0; })
+ 
+ #define obstack_int_grow(OBSTACK,datum)					\
+diff -ruN a/protoize.c b/protoize.c
+--- a/protoize.c
++++ b/protoize.c
+@@ -57,7 +57,7 @@
+ #define _POSIX_SOURCE
+ #endif
+ 
+-#include <varargs.h>
++#include <stdarg.h>
+ /* On some systems stdio.h includes stdarg.h;
+    we must bring in varargs.h first.  */
+ #include <stdio.h>
+diff -ruN a/reload1.c b/reload1.c
+--- a/reload1.c
++++ b/reload1.c
+@@ -2349,7 +2349,8 @@
+       if (from_reg == -1)
+ 	{
+ 	  /* No known place to spill from => no slot to reuse.  */
+-	  x = assign_stack_local (GET_MODE (regno_reg_rtx[i]), total_size, -1);
++	  x = assign_stack_local (GET_MODE (regno_reg_rtx[i]), total_size,
++				  inherent_size == total_size ? 0 : -1);
+ 	  if (BYTES_BIG_ENDIAN)
+ 	    /* Cancel the  big-endian correction done in assign_stack_local.
+ 	       Get the address of the beginning of the slot.
+@@ -2381,7 +2382,8 @@
+ 		total_size = spill_stack_slot_width[from_reg];
+ 	    }
+ 	  /* Make a slot with that size.  */
+-	  x = assign_stack_local (mode, total_size, -1);
++	  x = assign_stack_local (mode, total_size,
++				  inherent_size == total_size ? 0 : -1);
+ 	  stack_slot = x;
+ 	  if (BYTES_BIG_ENDIAN)
+ 	    {
+diff -ruN a/reorg.c b/reorg.c
+--- a/reorg.c
++++ b/reorg.c
+@@ -256,6 +256,7 @@
+ static void update_live_status	PROTO((rtx, rtx));
+ static rtx next_insn_no_annul	PROTO((rtx));
+ static void mark_target_live_regs PROTO((rtx, struct resources *));
++static rtx find_dead_or_set_registers PROTO((rtx, struct resources *, rtx *, int, struct resources, struct resources));
+ static void fill_simple_delay_slots PROTO((rtx, int));
+ static rtx fill_slots_from_thread PROTO((rtx, rtx, rtx, rtx, int, int,
+ 					 int, int, int, int *));
+@@ -2399,6 +2400,175 @@
+   return insn;
+ }
+ 
++static rtx
++find_dead_or_set_registers (target, res, jump_target, jump_count, set, needed)
++     rtx target;
++     struct resources *res;
++     rtx *jump_target;
++     int jump_count;
++     struct resources set, needed;
++{
++  HARD_REG_SET scratch;
++  rtx insn, next;
++  rtx jump_insn = 0;
++  int i;
++
++  for (insn = target; insn; insn = next)
++    {
++      rtx this_jump_insn = insn;
++
++      next = NEXT_INSN (insn);
++      switch (GET_CODE (insn))
++	{
++	case CODE_LABEL:
++	  /* After a label, any pending dead registers that weren't yet
++	     used can be made dead.  */
++	  AND_COMPL_HARD_REG_SET (pending_dead_regs, needed.regs);
++	  AND_COMPL_HARD_REG_SET (res->regs, pending_dead_regs);
++	  CLEAR_HARD_REG_SET (pending_dead_regs);
++
++	  continue;
++
++	case BARRIER:
++	case NOTE:
++	  continue;
++
++	case INSN:
++	  if (GET_CODE (PATTERN (insn)) == USE)
++	    {
++	      /* If INSN is a USE made by update_block, we care about the
++		 underlying insn.  Any registers set by the underlying insn
++		 are live since the insn is being done somewhere else.  */
++	      if (GET_RTX_CLASS (GET_CODE (XEXP (PATTERN (insn), 0))) == 'i')
++		mark_set_resources (XEXP (PATTERN (insn), 0), res, 0, 1);
++
++	      /* All other USE insns are to be ignored.  */
++	      continue;
++	    }
++	  else if (GET_CODE (PATTERN (insn)) == CLOBBER)
++	    continue;
++	  else if (GET_CODE (PATTERN (insn)) == SEQUENCE)
++	    {
++	      /* An unconditional jump can be used to fill the delay slot
++		 of a call, so search for a JUMP_INSN in any position.  */
++	      for (i = 0; i < XVECLEN (PATTERN (insn), 0); i++)
++		{
++		  this_jump_insn = XVECEXP (PATTERN (insn), 0, i);
++		  if (GET_CODE (this_jump_insn) == JUMP_INSN)
++		    break;
++		}
++	    }
++	}
++
++      if (GET_CODE (this_jump_insn) == JUMP_INSN)
++	{
++	  if (jump_count++ < 10)
++	    {
++	      if (simplejump_p (this_jump_insn)
++		  || GET_CODE (PATTERN (this_jump_insn)) == RETURN)
++		{
++		  next = JUMP_LABEL (this_jump_insn);
++		  if (jump_insn == 0)
++		    {
++		      jump_insn = insn;
++		      if (jump_target)
++			*jump_target = JUMP_LABEL (this_jump_insn);
++		    }
++		}
++	      else if (condjump_p (this_jump_insn)
++		       || condjump_in_parallel_p (this_jump_insn))
++		{
++		  struct resources target_set, target_res;
++		  struct resources fallthrough_res;
++
++		  /* We can handle conditional branches here by following
++		     both paths, and then IOR the results of the two paths
++		     together, which will give us registers that are dead
++		     on both paths.  Since this is expensive, we give it
++		     a much higher cost than unconditional branches.  The
++		     cost was chosen so that we will follow at most 1
++		     conditional branch.  */
++
++		  jump_count += 4;
++		  if (jump_count >= 10)
++		    break;
++
++		  mark_referenced_resources (insn, &needed, 1);
++
++		  /* For an annulled branch, mark_set_resources ignores slots
++		     filled by instructions from the target.  This is correct
++		     if the branch is not taken.  Since we are following both
++		     paths from the branch, we must also compute correct info
++		     if the branch is taken.  We do this by inverting all of
++		     the INSN_FROM_TARGET_P bits, calling mark_set_resources,
++		     and then inverting the INSN_FROM_TARGET_P bits again.  */
++
++		  if (GET_CODE (PATTERN (insn)) == SEQUENCE
++		      && INSN_ANNULLED_BRANCH_P (this_jump_insn))
++		    {
++		      for (i = 1; i < XVECLEN (PATTERN (insn), 0); i++)
++			INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i))
++			  = ! INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i));
++
++		      target_set = set;
++		      mark_set_resources (insn, &target_set, 0, 1);
++
++		      for (i = 1; i < XVECLEN (PATTERN (insn), 0); i++)
++			INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i))
++			  = ! INSN_FROM_TARGET_P (XVECEXP (PATTERN (insn), 0, i));
++
++		      mark_set_resources (insn, &set, 0, 1);
++		    }
++		  else
++		    {
++		      mark_set_resources (insn, &set, 0, 1);
++		      target_set = set;
++		    }
++
++		  target_res = *res;
++		  COPY_HARD_REG_SET (scratch, target_set.regs);
++		  AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++		  AND_COMPL_HARD_REG_SET (target_res.regs, scratch);
++
++		  fallthrough_res = *res;
++		  COPY_HARD_REG_SET (scratch, set.regs);
++		  AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++		  AND_COMPL_HARD_REG_SET (fallthrough_res.regs, scratch);
++
++		  find_dead_or_set_registers (JUMP_LABEL (this_jump_insn),
++					      &target_res, 0, jump_count,
++					      target_set, needed);
++		  find_dead_or_set_registers (next,
++					      &fallthrough_res, 0, jump_count,
++					      set, needed);
++		  IOR_HARD_REG_SET (fallthrough_res.regs, target_res.regs);
++		  AND_HARD_REG_SET (res->regs, fallthrough_res.regs);
++		  break;
++		}
++	      else
++		break;
++	    }
++	  else
++	    {
++	      /* Don't try this optimization if we expired our jump count
++		 above, since that would mean there may be an infinite loop
++		 in the function being compiled.  */
++	      jump_insn = 0;
++	      break;
++	    }
++	}
++
++      mark_referenced_resources (insn, &needed, 1);
++      mark_set_resources (insn, &set, 0, 1);
++
++      COPY_HARD_REG_SET (scratch, set.regs);
++      AND_COMPL_HARD_REG_SET (scratch, needed.regs);
++      AND_COMPL_HARD_REG_SET (res->regs, scratch);
++    }
++
++  return jump_insn;
++}
++
+ /* Set the resources that are live at TARGET.
+ 
+    If TARGET is zero, we refer to the end of the current function and can
+@@ -2677,74 +2847,8 @@
+   CLEAR_RESOURCE (&set);
+   CLEAR_RESOURCE (&needed);
+ 
+-  for (insn = target; insn; insn = next)
+-    {
+-      rtx this_jump_insn = insn;
+-
+-      next = NEXT_INSN (insn);
+-      switch (GET_CODE (insn))
+-	{
+-	case CODE_LABEL:
+-	  AND_COMPL_HARD_REG_SET (pending_dead_regs, needed.regs);
+-	  AND_COMPL_HARD_REG_SET (res->regs, pending_dead_regs);
+-	  CLEAR_HARD_REG_SET (pending_dead_regs);
+-	  continue;
+-
+-	case BARRIER:
+-	case NOTE:
+-	  continue;
+-
+-	case INSN:
+-	  if (GET_CODE (PATTERN (insn)) == USE)
+-	    {
+-	      /* If INSN is a USE made by update_block, we care about the
+-		 underlying insn.  Any registers set by the underlying insn
+-		 are live since the insn is being done somewhere else.  */
+-	      if (GET_RTX_CLASS (GET_CODE (XEXP (PATTERN (insn), 0))) == 'i')
+-		mark_set_resources (XEXP (PATTERN (insn), 0), res, 0, 1);
+-
+-	      /* All other USE insns are to be ignored.  */
+-	      continue;
+-	    }
+-	  else if (GET_CODE (PATTERN (insn)) == CLOBBER)
+-	    continue;
+-	  else if (GET_CODE (PATTERN (insn)) == SEQUENCE)
+-	    {
+-	      /* An unconditional jump can be used to fill the delay slot
+-		 of a call, so search for a JUMP_INSN in any position.  */
+-	      for (i = 0; i < XVECLEN (PATTERN (insn), 0); i++)
+-		{
+-		  this_jump_insn = XVECEXP (PATTERN (insn), 0, i);
+-		  if (GET_CODE (this_jump_insn) == JUMP_INSN)
+-		    break;
+-		}
+-	    }
+-	}
+-
+-      if (GET_CODE (this_jump_insn) == JUMP_INSN)
+-	{
+-	  if (jump_count++ < 10
+-	      && (simplejump_p (this_jump_insn)
+-		  || GET_CODE (PATTERN (this_jump_insn)) == RETURN))
+-	    {
+-	      next = next_active_insn (JUMP_LABEL (this_jump_insn));
+-	      if (jump_insn == 0)
+-		{
+-		  jump_insn = insn;
+-		  jump_target = JUMP_LABEL (this_jump_insn);
+-		}
+-	    }
+-	  else
+-	    break;
+-	}
+-
+-      mark_referenced_resources (insn, &needed, 1);
+-      mark_set_resources (insn, &set, 0, 1);
+-
+-      COPY_HARD_REG_SET (scratch, set.regs);
+-      AND_COMPL_HARD_REG_SET (scratch, needed.regs);
+-      AND_COMPL_HARD_REG_SET (res->regs, scratch);
+-    }
++  jump_insn = find_dead_or_set_registers (target, res, &jump_target, 0,
++					  set, needed);
+ 
+   /* If we hit an unconditional branch, we have another way of finding out
+      what is live: we can see what is live at the branch target and include
+@@ -2754,7 +2858,7 @@
+      Don't try this if we expired our jump count above, since that would
+      mean there may be an infinite loop in the function being compiled.  */
+ 
+-  if (jump_insn && jump_count < 10)
++  if (jump_insn)
+     {
+       struct resources new_resources;
+       rtx stop_insn = next_active_insn (jump_insn);
+@@ -2804,7 +2908,7 @@
+   register int i, j;
+   int num_unfilled_slots = unfilled_slots_next - unfilled_slots_base;
+   struct resources needed, set;
+-  register int slots_to_fill, slots_filled;
++  int slots_to_fill, slots_filled;
+   rtx delay_list;
+ 
+   for (i = 0; i < num_unfilled_slots; i++)
+@@ -3136,6 +3240,19 @@
+ 	    }
+ 	}
+ 
++      /* If this is an unconditional jump, then try to get insns from the
++	 target of the jump.  */
++      if (GET_CODE (insn) == JUMP_INSN
++	  && simplejump_p (insn)
++	  && slots_filled != slots_to_fill)
++	delay_list
++	  = fill_slots_from_thread (insn, const_true_rtx,
++				    next_active_insn (JUMP_LABEL (insn)),
++				    NULL, 1, 1,
++				    own_thread_p (JUMP_LABEL (insn),
++						  JUMP_LABEL (insn), 0),
++				    0, slots_to_fill, &slots_filled);
++
+       if (delay_list)
+ 	unfilled_slots_base[i]
+ 	  = emit_delay_sequence (insn, delay_list,
+diff -ruN a/toplev.c b/toplev.c
+--- a/toplev.c
++++ b/toplev.c
+@@ -27,7 +27,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include <stdio.h>
+ #include <signal.h>
+diff -ruN a/tree.c b/tree.c
+--- a/tree.c
++++ b/tree.c
+@@ -42,7 +42,7 @@
+ #ifdef __STDC__
+ #include <stdarg.h>
+ #else
+-#include <varargs.h>
++#include <stdarg.h>
+ #endif
+ #include <stdio.h>
+ 

@@ -1,0 +1,8 @@
+# Dependencias de Python con versión exacta.
+# Se instalan con tools/setup.sh en .venv (uv, Python 3.12).
+splat64[mips]==0.50.1
+ninja==1.13.2
+pytest==9.2.0
+jsonschema==4.26.0
+# compilador de C de 32 bits para las herramientas gcc-source de config/toolchain.json (tools/setup.sh)
+ziglang==0.17.1
