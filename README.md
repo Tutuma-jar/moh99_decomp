@@ -275,4 +275,6 @@ Proyecto sin ánimo de lucro y sin relación con Electronic Arts, DreamWorks Int
 el juego son de sus respectivos propietarios; el SDK PSY-Q es de Sony. Este repositorio no distribuye ningún archivo
 del juego ni del SDK: el código de las bibliotecas sale, al compilar, del ejecutable del disco de cada usuario.
 
-Licencia: pendiente.
+Licencia: lo que es trabajo de este proyecto (el C escrito, los nombres, los comentarios, la documentación y las
+herramientas) se cede al dominio público con [CC0 1.0](LICENSE). No cubre el juego ni el SDK, que siguen siendo de
+sus propietarios.
